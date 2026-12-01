@@ -1148,8 +1148,8 @@
                  <label for="a-show-archived" style="margin:0; font-size:0.8rem; cursor:pointer; color:var(--text-main)">Mostra Archiviati</label>
             </div>
 
-            <select id="a-sort-order"><option value="alpha">A-Z</option><option value="recent">Recenti</option></select>
-            <select id="a-filtro-mansione">
+            <select id="a-sort-order" onchange="loadAdminData()"><option value="alpha">A-Z</option><option value="recent">Recenti</option></select>
+            <select id="a-filtro-mansione" onchange="loadAdminData()">
                 <option value="all">Tutte</option>
                 <option value="Assistente bagnanti">Assistente bagnanti</option>
                 <option value="Istruttore">Istruttore</option>
@@ -1158,16 +1158,15 @@
                 <option value="Lezione individuale">Lezione individuale</option>
                 <option value="Segreteria">Segreteria</option>
             </select>
-            <select id="a-filtro-mese">
+            <select id="a-filtro-mese" onchange="loadAdminData()">
                 <option value="1">Gennaio</option><option value="2">Febbraio</option><option value="3">Marzo</option>
                 <option value="4">Aprile</option><option value="5">Maggio</option><option value="6">Giugno</option>
                 <option value="7">Luglio</option><option value="8">Agosto</option><option value="9">Settembre</option>
                 <option value="10">Ottobre</option><option value="11">Novembre</option><option value="12">Dicembre</option>
             </select>
-            <select id="a-filtro-anno"><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select>
+            <select id="a-filtro-anno" onchange="loadAdminData()"><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select>
             
             <div class="filter-buttons">
-                <button onclick="loadAdminData()" class="btn-primary">Aggiorna</button>
                 <button onclick="excelAdminGlobal()" class="btn-success"><i class=ig-download></i> Scarica Excel</button>
             </div>
         </div>
