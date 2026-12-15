@@ -3392,11 +3392,14 @@
         const y = document.getElementById('d-filtro-anno').value;
 
         let planned = turniProgrammatiDetail.slice();
-        let actual = allTurni.filter(t => t.email === detailUserEmail);
+        let actual = allTurniFull.filter(t => t.email === detailUserEmail);
 
         if (m !== 'all') {
             planned = planned.filter(t => { const dt = new Date(t.data); return (dt.getMonth()+1) == m && dt.getFullYear() == y; });
             actual = actual.filter(t => { const dt = new Date(t.data); return (dt.getMonth()+1) == m && dt.getFullYear() == y; });
+        } else {
+            planned = planned.filter(t => new Date(t.data).getFullYear() == y);
+            actual = actual.filter(t => new Date(t.data).getFullYear() == y);
         }
         planned.sort((a,b) => a.data.localeCompare(b.data));
 
@@ -3479,7 +3482,7 @@
 
     // Shared Edit
     window.editRow = (id, isAdmin=false) => {
-        const src = isAdmin ? allTurni : myTurni;
+        const src = isAdmin ? allTurniFull : myTurni;
         const tr = document.getElementById((isAdmin?'arow-':'row-')+id);
         const t = src.find(x => x.id === id);
         const flagHtml = isAdmin ? `<div style="margin-top:4px; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="ed-flag-${id}" ${t.adminFlag ? 'checked' : ''} style="width:14px;height:14px;margin:0;"><span style="font-size:0.7rem; color:var(--text-muted)">Segnala a collab.</span></div>` : '';
@@ -3551,7 +3554,7 @@
         const y = document.getElementById('d-filtro-anno').value;
 
         // FILTER USER SHIFTS
-        let userShifts = allTurni.filter(t => t.email === detailUserEmail);
+        let userShifts = allTurniFull.filter(t => t.email === detailUserEmail && (m !== 'all' || new Date(t.data).getFullYear() == y));
 
         // DATE FILTER
         if (m !== 'all') {
@@ -3968,7 +3971,7 @@
         
         const m = sm.value;
         const y = sy.value;
-        let dataToExport = allTurni.filter(t => t.email === detailUserEmail);
+        let dataToExport = allTurniFull.filter(t => t.email === detailUserEmail && (m !== 'all' || new Date(t.data).getFullYear() == y));
         
         if (m !== 'all') {
             dataToExport = dataToExport.filter(t => {
@@ -4003,7 +4006,7 @@
         
         const m = sm.value;
         const y = sy.value;
-        let dataToExport = allTurni.filter(t => t.email === detailUserEmail);
+        let dataToExport = allTurniFull.filter(t => t.email === detailUserEmail && (m !== 'all' || new Date(t.data).getFullYear() == y));
         
         if (m !== 'all') {
             dataToExport = dataToExport.filter(t => {
