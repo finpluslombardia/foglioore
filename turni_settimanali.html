@@ -637,6 +637,59 @@
     #add-shift-modal .modal-box { border-radius: 28px; }
     @media (max-width: 600px) { .view-switcher button { padding: 7px 0; } .filter-container select { max-width: none; } }
 </style>
+<style>
+    /* liquid glass per le sezioni dei turni (Assistenti, Istruttori & Altri, ...) */
+    .grid-panel {
+        margin: 22px 0; padding: 16px 16px 14px; border-radius: 28px; position: relative;
+        background: linear-gradient(160deg, rgba(255,255,255,0.42), rgba(255,255,255,0.14));
+        border: 1px solid rgba(255,255,255,0.65);
+        backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+        box-shadow: 0 10px 30px rgba(0,60,160,0.10), inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(255,255,255,0.2);
+    }
+    [data-theme="dark"] .grid-panel {
+        background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+        border-color: rgba(255,255,255,0.14); box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .grid-panel.seg-panel { display: none !important; }
+    .grid-panel .grid-section-title { margin: 0 0 14px; padding: 4px 4px 4px 12px; border-left-width: 5px; border-radius: 3px; }
+    .grid-panel .week-grid { margin-bottom: 0; }
+    .grid-panel .btn-dup-cat {
+        width: 38px; height: 34px; justify-content: center; padding: 0; border-radius: 999px;
+        background: var(--glass-strong); border: 1px solid var(--glass-border); color: var(--text-main);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+    .grid-panel .btn-dup-cat:hover { color: var(--primary); border-color: var(--primary); }
+    .grid-panel .day-column {
+        border-radius: 20px;
+        background: linear-gradient(170deg, rgba(255,255,255,0.55), rgba(255,255,255,0.18));
+        border: 1px solid rgba(255,255,255,0.7);
+        backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+    [data-theme="dark"] .grid-panel .day-column { background: linear-gradient(170deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03)); border-color: rgba(255,255,255,0.14); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); }
+    .grid-panel .day-header { border-bottom-color: rgba(255,255,255,0.6); }
+    .grid-panel .shift-card {
+        border-radius: 14px;
+        background:
+            linear-gradient(90deg, color-mix(in srgb, var(--tint, transparent) 22%, transparent), transparent 80%),
+            linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0.38));
+        border: 1px solid rgba(255,255,255,0.75);
+        backdrop-filter: blur(12px) saturate(170%); -webkit-backdrop-filter: blur(12px) saturate(170%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.95);
+    }
+    [data-theme="dark"] .grid-panel .shift-card {
+        background:
+            linear-gradient(90deg, color-mix(in srgb, var(--tint, transparent) 30%, transparent), transparent 80%),
+            linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+        border-color: rgba(255,255,255,0.14); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    .grid-panel .shift-card.is-mine { border-color: var(--primary); }
+    .grid-panel .shift-time-badge { border-radius: 8px; }
+    @media (max-width: 900px) {
+        .grid-panel { padding: 12px 10px; margin: 16px 0; border-radius: 22px; }
+        .grid-panel .day-column { border-radius: 18px; }
+    }
+</style>
 </head>
 <body>
 
@@ -874,25 +927,25 @@
     <div id="loader" style="text-align:center; padding:20px; color:var(--text-muted)">Caricamento turni...</div>
 
     <div id="view-mode-categories">
-        <div class="grid-section-title ass"><span><i class=ig-swim></i> Assistenti Bagnanti</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('assistenti')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('assistenti')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
-        <div id="grid-assistenti" class="week-grid"></div>
-        <div class="grid-section-title seg"><span><i class=ig-briefcase></i> Segreteria</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('segreteria')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('segreteria')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
-        <div id="grid-segreteria" class="week-grid"></div>
-        <div class="grid-section-title alt"><span><i class=ig-dumbbell></i> Istruttori & Altri</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('altri')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('altri')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
-        <div id="grid-altri" class="week-grid"></div>
+        <div class="grid-panel"><div class="grid-section-title ass"><span><i class=ig-swim></i> Assistenti Bagnanti</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('assistenti')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('assistenti')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
+        <div id="grid-assistenti" class="week-grid"></div></div>
+        <div class="grid-panel seg-panel"><div class="grid-section-title seg"><span><i class=ig-briefcase></i> Segreteria</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('segreteria')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('segreteria')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
+        <div id="grid-segreteria" class="week-grid"></div></div>
+        <div class="grid-panel"><div class="grid-section-title alt"><span><i class=ig-dumbbell></i> Istruttori & Altri</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('altri')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('altri')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
+        <div id="grid-altri" class="week-grid"></div></div>
         <div id="private-grid-section" class="hidden">
-            <div class="grid-section-title priv"><span><i class=ig-lock></i> Turni Privati (solo Admin/Segreteria)</span></div>
-            <div id="grid-privati" class="week-grid"></div>
+            <div class="grid-panel"><div class="grid-section-title priv"><span><i class=ig-lock></i> Turni Privati (solo Admin/Segreteria)</span></div>
+            <div id="grid-privati" class="week-grid"></div></div>
         </div>
     </div>
     <div id="view-mode-unified" class="hidden">
-        <div class="grid-section-title uni"><i class=ig-calendar></i> Tutti i Turni</div>
-        <div id="grid-tutti" class="week-grid"></div>
+        <div class="grid-panel"><div class="grid-section-title uni"><i class=ig-calendar></i> Tutti i Turni</div>
+        <div id="grid-tutti" class="week-grid"></div></div>
     </div>
 
     <div id="weekly-summary-section" class="hidden">
-        <div class="grid-section-title sum"><i class=ig-chart-bar></i> Riepilogo Ore Settimanale</div>
-        <div id="weekly-summary-grid" class="summary-grid"></div>
+        <div class="grid-panel"><div class="grid-section-title sum"><i class=ig-chart-bar></i> Riepilogo Ore Settimanale</div>
+        <div id="weekly-summary-grid" class="summary-grid"></div></div>
     </div>
 </div>
 
