@@ -841,6 +841,15 @@
         #tb-actions:not(:has(button:not(.hidden))) { display: none; }
     }
 </style>
+<style>
+    #mail-lista details { border-top: 1px solid rgba(120,140,170,0.22); padding: 8px 2px; font-size: 0.85rem; text-align: left; }
+    #mail-lista summary { cursor: pointer; }
+    #mail-lista summary span { color: var(--text-muted); margin-left: 6px; }
+    #mail-lista details div { padding: 4px 0 0 18px; }
+    #mail-invia { width: 100%; }
+    #mail-invia:disabled { opacity: 0.5; cursor: default; }
+</style>
+<style>.ig-mail { -webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'); mask-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'); }</style>
 </head>
 <body>
 
@@ -987,6 +996,20 @@
 </div>
 
 <!-- MODALE TURNI PRIVATI -->
+<div id="mail-modal" class="modal-overlay">
+    <div class="modal-box" style="max-height:85vh; overflow-y:auto">
+        <button class="modal-close-x" onclick="closeModal('mail-modal')">×</button>
+        <h3>Invia i turni per mail</h3>
+        <p id="mail-periodo" style="font-weight:700; color:var(--primary)"></p>
+        <p style="font-size:0.8rem; color:var(--text-muted)">Ognuno riceve solo i suoi turni, con la frase: "I turni sono stati predisposti secondo le disponibilità che hai comunicato."</p>
+        <div id="mail-lista"></div>
+        <div id="mail-chiave-box" style="display:none"><label for="mail-chiave" style="font-size:0.8rem">Chiave Brevo (la stessa del Piano Vasca, solo la prima volta)</label><input type="password" id="mail-chiave" autocomplete="off" placeholder="xkeysib-..."></div>
+        <p id="mail-cambia" style="font-size:0.75rem; margin:6px 0"><a href="#" onclick="mostraChiave(true); return false;">Cambia chiave Brevo</a></p>
+        <p id="mail-stato" role="status" style="font-size:0.85rem"></p>
+        <button id="mail-invia" class="btn-primary" onclick="inviaMail()">Invia</button>
+    </div>
+</div>
+
 <div id="private-shifts-modal" class="modal-overlay">
     <div class="modal-box" style="max-width:500px; width:95%;">
         <button class="modal-close-x" onclick="closeModal('private-shifts-modal')">×</button>
@@ -1077,6 +1100,7 @@
             <div id="tb-actions">
                 <div class="action-buttons-container">
                     <button id="btn-excel-mode" class="btn-secondary hidden" onclick="openExcelModal()" title="Inserimento Tabellare"><i class=ig-grid></i> Tabella</button>
+                    <button id="btn-mail-week" class="btn-secondary hidden" onclick="openMailModal()"><i class=ig-mail></i> Invia turni della settimana</button>
                     <button id="btn-add-shift" class="btn-primary hidden" onclick="openAddModal()"><i class=ig-plus></i> Aggiungi</button>
                 </div>
             </div>
@@ -1292,6 +1316,7 @@
 
             if (canManageShifts) {
                 document.getElementById('btn-add-shift').classList.remove('hidden');
+                document.getElementById('btn-mail-week').classList.remove('hidden');
                 document.getElementById('btn-excel-mode').classList.remove('hidden');
                 document.getElementById('admin-user-filter').classList.remove('hidden');
                 document.querySelectorAll('.admin-dup-btn').forEach(btn => btn.classList.remove('hidden'));
@@ -1966,6 +1991,89 @@
     };
 
     window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
+
+    // ---------- INVIO DEI TURNI PER MAIL ----------
+    // stesso servizio del Piano Vasca (Brevo). La chiave resta solo in questo browser: non è nel codice né nel database.
+    const MAIL_MITTENTE = { name: 'Centro Federale Lampugnano', email: 'info.cflampugnano@gmail.com' };
+    const FRASE_MAIL = 'I turni sono stati predisposti secondo le disponibilità che hai comunicato.';
+    const chiaveBrevo = () => { try { return (localStorage.getItem('brevoKey') || '').trim(); } catch(e) { return ''; } };
+    let mailPronta = null;
+    function preparaMail() {
+        const giorni = [...Array(7)].map((_, i) => { const d = new Date(currentWeekStart); d.setDate(d.getDate() + i); return d; });
+        const chiavi = giorni.map(formatDate);
+        const nomi = new Map(rubrica.map(r => [String(r.email).toLowerCase(), r.nome]));
+        const persone = new Map(), senzaMail = [];
+        const tutti = allShiftsData.map(s => s.sostituto ? { ...s, userName: s.sostituto.nome, email: s.sostituto.email } : s).concat(allPrivateShiftsData);
+        tutti.filter(s => chiavi.includes(s.date))
+            .sort((a,b) => (a.date + a.start).localeCompare(b.date + b.start))
+            .forEach(s => {
+                const email = String(s.email || '').trim().toLowerCase();
+                if (!email.includes('@')) { if (s.userName) senzaMail.push(s.userName); return; }
+                const nome = nomi.get(email) || s.userName || email;
+                if (!persone.has(email)) persone.set(email, { email, nome, saluto: nome.trim().split(/\s+/).pop(), turni: [] });
+                const giorno = new Date(s.date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+                persone.get(email).turni.push({ giorno: giorno.charAt(0).toUpperCase() + giorno.slice(1), inizio: s.start, fine: s.end, mansione: s.role || '' });
+            });
+        const g = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
+        return { periodo: `dal ${g(giorni[0])} al ${g(giorni[6])}`, destinatari: [...persone.values()].sort((a,b) => a.nome.localeCompare(b.nome)), senzaMail: [...new Set(senzaMail)] };
+    }
+    const escM = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    window.openMailModal = () => {
+        if (!canManageShifts) return;
+        mailPronta = preparaMail();
+        const n = mailPronta.destinatari.length;
+        document.getElementById('mail-periodo').innerText = `Settimana ${mailPronta.periodo}`;
+        document.getElementById('mail-lista').innerHTML = (n ? mailPronta.destinatari.map(p =>
+            `<details><summary><b>${escM(p.nome)}</b> <span>${p.turni.length} ${p.turni.length === 1 ? 'turno' : 'turni'}</span></summary>${p.turni.map(t => `<div>${escM(t.giorno)}: ${escM(t.inizio)} - ${escM(t.fine)} ${t.mansione ? '(' + escM(t.mansione) + ')' : ''}</div>`).join('')}</details>`).join('')
+            : '<p>Nessun turno in questa settimana.</p>')
+            + (mailPronta.senzaMail.length ? `<p><b>Senza email, non riceveranno nulla:</b> ${mailPronta.senzaMail.map(escM).join(', ')}</p>` : '');
+        const btn = document.getElementById('mail-invia');
+        btn.disabled = !n;
+        btn.innerText = n ? `Invia ${n} mail` : 'Invia';
+        document.getElementById('mail-stato').innerText = '';
+        document.getElementById('mail-chiave').value = '';
+        mostraChiave(!chiaveBrevo());
+        document.getElementById('mail-modal').style.display = 'flex';
+    };
+    window.mostraChiave = (si) => {
+        document.getElementById('mail-chiave-box').style.display = si ? '' : 'none';
+        document.getElementById('mail-cambia').style.display = si ? 'none' : '';
+    };
+    function testoMail(p, periodo) {
+        const righe = p.turni.map(t => `• ${t.giorno}: ${t.inizio} - ${t.fine}${t.mansione ? ' (' + t.mansione + ')' : ''}`).join('\n');
+        return `Ciao ${p.saluto},\n\necco i tuoi turni ${periodo}:\n\n${righe}\n\n${FRASE_MAIL}\n\nPlanning aggiornato: https://finpluslombardia.github.io/foglioore/turni_settimanali.html\n\n${MAIL_MITTENTE.name}`;
+    }
+    window.inviaMail = async () => {
+        const btn = document.getElementById('mail-invia'), stato = document.getElementById('mail-stato');
+        const nuova = document.getElementById('mail-chiave').value.trim();
+        const chiave = nuova || chiaveBrevo();
+        if (!chiave) { mostraChiave(true); stato.innerText = 'Incolla prima la chiave Brevo.'; return; }
+        const { destinatari, periodo } = mailPronta;
+        btn.disabled = true;
+        let inviate = 0;
+        const fallite = [];
+        for (const [i, p] of destinatari.entries()) {
+            stato.innerText = `Invio ${i + 1} di ${destinatari.length}, non chiudere la pagina...`;
+            try {
+                const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+                    method: 'POST',
+                    headers: { accept: 'application/json', 'content-type': 'application/json', 'api-key': chiave },
+                    body: JSON.stringify({ sender: MAIL_MITTENTE, replyTo: { email: MAIL_MITTENTE.email }, to: [{ email: p.email, name: p.nome }], subject: `I tuoi turni ${periodo}`, textContent: testoMail(p, periodo) })
+                });
+                if (r.status === 401 || r.status === 403) {
+                    let m = ''; try { m = (await r.json()).message || ''; } catch(e) {}
+                    stato.innerText = `Brevo ha rifiutato la richiesta. ${m} Controlla la chiave e, in Brevo, "Sicurezza → Indirizzi IP autorizzati". Inviate ${inviate}.`;
+                    mostraChiave(true); btn.disabled = inviate > 0; return;
+                }
+                if (!r.ok) { fallite.push(p.nome); continue; }
+                inviate++;
+                if (inviate === 1 && nuova) { try { localStorage.setItem('brevoKey', nuova); } catch(e) {} }
+            } catch (e) { console.error(e); fallite.push(p.nome); }
+        }
+        stato.innerText = `Inviate ${inviate} mail.` + (fallite.length ? ` Non riuscite (controlla in Brevo prima di riprovare): ${fallite.join(', ')}.` : '');
+        btn.innerText = inviate ? 'Inviate' : `Invia ${destinatari.length} mail`;
+        btn.disabled = inviate > 0;
+    };
 
     window.savePlannedShift = async (keepOpen = false) => {
         const id = document.getElementById('p-id').value;
