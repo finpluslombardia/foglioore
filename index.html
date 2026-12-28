@@ -1229,7 +1229,6 @@
             <button data-tab="stagione" onclick="switchAdminTab('stagione')"><i class=ig-trend></i> Stagione</button>
             <button data-tab="anno" onclick="switchAdminTab('anno')"><i class=ig-calendar></i> Anno solare</button>
             <button data-tab="stat" onclick="switchAdminTab('stat')"><i class=ig-chart-bar></i> Statistiche</button>
-            <button data-tab="disp" onclick="switchAdminTab('disp')"><i class=ig-calendar></i> Disponibilità</button>
             <button data-tab="anag" onclick="switchAdminTab('anag')"><i class=ig-wrench></i> Anagrafiche</button>
             <button data-tab="export" onclick="switchAdminTab('export')"><i class=ig-download></i> Esporta</button>
         </div>
@@ -1822,7 +1821,7 @@
             // AGGIUNTO QUI: Mostra il tasto calendario dopo il login
             if(document.getElementById('week-btn')) document.getElementById('week-btn').classList.remove('hidden');
             document.getElementById('disp-btn').classList.toggle('hidden', !!currentUser && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-            { const _n = !!currentUser && currentUser.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase(); document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
+            { const _n = !!currentUser; document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
         }
     };
 
