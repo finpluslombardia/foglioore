@@ -753,7 +753,7 @@
     .disp-chip, .disp-add, #disp-ex-date { border-radius: 999px; padding: 8px 13px; cursor: pointer; }
     .disp-chip.on, .dp-cell.on { background: linear-gradient(180deg, #4aa8ff, #007aff); border-color: #007aff; color: #fff; }
     .disp-add { color: #007aff; font-weight: 700; }
-    .dp-grid { display: grid; grid-template-columns: 46px repeat(3, minmax(0, 1fr)); gap: 7px; align-items: center; max-width: 560px; }
+    .dp-grid { display: grid; grid-template-columns: 46px repeat(3, minmax(0, 1fr)); gap: 7px; align-items: center; max-width: 560px; margin: 0 auto; }
     .dp-grid small { text-align: center; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
     .dp-grid b { font-size: 0.9rem; }
     .dp-cell { height: 44px; border-radius: 14px; cursor: pointer; font-size: 1.1rem; font-weight: 700; }
@@ -777,24 +777,38 @@
     @media (max-width: 800px) { .disp-week { grid-template-columns: 1fr; } }
 </style>
 <style>
-    #app-nav { display: none; }
-    @media (max-width: 600px) {
-        body.has-appnav #app-nav { display: flex; gap: 4px; padding: 5px; margin: 0 0 14px; border-radius: 999px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.7); box-shadow: 0 4px 14px rgba(0,60,140,0.12), inset 0 1px 0 rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); }
-        #app-nav a { flex: 1; text-align: center; padding: 10px 4px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: var(--text-main, inherit); white-space: nowrap; }
-        #app-nav a.on { background: rgba(255,255,255,0.95); color: #007aff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        [data-theme="dark"] body.has-appnav #app-nav { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); box-shadow: none; }
-        [data-theme="dark"] #app-nav a.on { background: rgba(255,255,255,0.16); color: #64b5ff; }
-        body.has-appnav #week-btn, body.has-appnav #disp-btn, body.has-appnav .back-link { display: none !important; }
-        body.has-appnav #theme-btn:only-of-type { margin-left: auto; }
-    }
+    #app-nav, #app-foot { display: none; }
+    body.has-appnav #app-nav { display: flex; gap: 4px; padding: 5px; width: 100%; max-width: 460px; box-sizing: border-box; margin: 0 auto 18px; border-radius: 999px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.7); box-shadow: 0 4px 14px rgba(0,60,140,0.12), inset 0 1px 0 rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); }
+    #app-nav a { flex: 1; text-align: center; padding: 10px 4px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: var(--text-main, inherit); white-space: nowrap; }
+    #app-nav a:hover { background: rgba(255,255,255,0.5); }
+    #app-nav a.on { background: rgba(255,255,255,0.95); color: #007aff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    [data-theme="dark"] body.has-appnav #app-nav { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); box-shadow: none; }
+    [data-theme="dark"] #app-nav a:hover { background: rgba(255,255,255,0.08); }
+    [data-theme="dark"] #app-nav a.on { background: rgba(255,255,255,0.16); color: #64b5ff; }
+    body.has-appnav #app-foot { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 26px 0 8px; padding-top: 18px; border-top: 1px solid rgba(120,140,170,0.25); }
+    #app-foot .af-btn { width: auto; height: 40px; margin: 0; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--text-main, inherit); cursor: pointer; border: 1px solid rgba(120,140,170,0.3); background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.45)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8); }
+    #app-foot .af-theme { width: 44px; padding: 0; font-size: 1rem; }
+    #app-foot .af-d { display: none; }
+    [data-theme="dark"] #app-foot .af-l { display: none; }
+    [data-theme="dark"] #app-foot .af-d { display: inline-block; }
+    [data-theme="dark"] #app-foot .af-btn { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); box-shadow: none; }
+    body.has-appnav #week-btn, body.has-appnav #disp-btn, body.has-appnav .back-link, body.has-appnav .dp-top,
+    body.has-appnav #theme-btn, body.has-appnav #logout-btn, body.has-appnav #mob-bottom-actions, body.has-appnav #pwd-home { display: none !important; }
+    body.has-appnav #top-actions { margin-left: auto; }
+    #notice-btn { display: none !important; }
 </style>
 </head>
 <body>
 <div id="toast">Notifica</div>
 <div class="container">
+    <div id="app-foot">
+        <button type="button" class="af-btn" onclick="location.href='index.html#password'">Cambia Password</button>
+        <button type="button" class="af-btn af-theme" aria-label="Modalità chiara o scura" onclick="toggleTheme()"><i class="ig-moon af-l"></i><i class="ig-sun af-d"></i></button>
+        <button type="button" class="af-btn" onclick="appLogout()">Esci</button>
+    </div>
     <nav id="app-nav" aria-label="Sezioni"><a href="index.html">Ore</a><a href="turni_settimanali.html">Turni</a><a href="disponibilita.html" class="on" aria-current="page">Disponibilità</a></nav>
     <script>try { if (localStorage.getItem('appnav') === '1') document.body.classList.add('has-appnav'); } catch(e) {}</script>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+    <div class="dp-top" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
         <a onclick="location.href='index.html'" class="back-link">❮ Torna al Foglio Ore</a>
         <button id="theme-btn" class="btn-secondary" onclick="toggleTheme()" style="padding:5px 10px; width:auto;"><i class=ig-moon></i></button>
     </div>
@@ -840,7 +854,7 @@
 </div>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
     import { getFirestore, query, getDocs, orderBy, doc, onSnapshot, setDoc, collection } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1057,6 +1071,9 @@
         document.getElementById('disp-loader').classList.add('hidden');
         loadDisponibilita();
     });
+
+    { const f = document.getElementById('app-foot'); document.querySelector('.container').appendChild(f); }
+    window.appLogout = () => signOut(auth).catch(e => console.error(e));
 </script>
 </body>
 </html>
