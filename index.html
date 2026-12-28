@@ -1011,6 +1011,29 @@
     [data-theme="dark"] .dm-tabs { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); }
     .dm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
 </style>
+<style>
+    .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .cal > small { text-align: center; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .cal-day { border: 1px solid rgba(120,140,170,0.25); border-radius: 12px; padding: 5px 4px; background: rgba(255,255,255,0.55); min-width: 0; }
+    .cal-day.vuoto { border-style: dashed; background: transparent; }
+    .cal-day.off { background: rgba(120,130,150,0.16); }
+    .cal-n { display: block; text-align: center; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+    .cal-f { display: flex; gap: 3px; }
+    .cal-f button { flex: 1; width: auto; min-width: 0; height: 30px; margin: 0; padding: 0; border-radius: 9px; border: 1px solid rgba(120,140,170,0.3); background: rgba(255,255,255,0.8); box-shadow: none; color: var(--text-muted); font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .cal-f button.on { background: #007aff; border-color: #007aff; color: #fff; }
+    .cal-adm { display: block; width: 100%; height: auto !important; min-height: 0; margin: 0; line-height: 1.3; transform: none; cursor: pointer; font: inherit; color: inherit; box-shadow: none; text-align: center; }
+    .cal-adm.sel { border: 2px solid #007aff; }
+    .cal-cnt { display: block; font-size: 0.7rem; line-height: 1.5; color: var(--text-muted); white-space: nowrap; }
+    .cal-cnt b { color: #007aff; }
+    .cal-det { margin-top: 12px; font-size: 0.85rem; }
+    .cal-det > div { padding: 7px 0; border-top: 1px solid rgba(120,140,170,0.2); display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .cal-det > div > b { width: 95px; }
+    .qf-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin: 12px 2px 6px; }
+    .qf-date { font: inherit; font-size: 0.85rem; color: inherit; border-radius: 999px; padding: 7px 12px; border: 1px solid rgba(120,140,170,0.3); background: rgba(255,255,255,0.7); width: auto; margin: 0; }
+    #disp-week.mese { display: block; }
+    [data-theme="dark"] .cal-day:not(.vuoto):not(.off), [data-theme="dark"] .cal-f button:not(.on), [data-theme="dark"] .qf-date { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); }
+    @media (max-width: 600px) { .cal { gap: 3px; } .cal-day { padding: 4px 2px; border-radius: 9px; } .cal-f { flex-direction: column; } .cal-f button { flex: none; width: 100%; height: 28px; } .cal-cnt { font-size: 0.62rem; } .cal-det > div > b { width: 100%; } }
+</style>
 </head>
 <body>
 
@@ -2509,6 +2532,24 @@
     const eEstivo = (ym) => ['06','07','08'].includes(ym.slice(5));
     const tabsHtml = (cur, first, fn) => [['', first], ...ESTATE].map(([k,l]) => `<button type="button" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}" onclick="${fn}('${k}')">${l}</button>`).join('');
     window.dispMeseTutti = (k) => { meseTutti = k; renderDisp(); };
+    window.dispGiorno = (key) => { giornoSel = key; renderDisp(); };
+    let giornoSel = '';
+    const giorniDelMese = (ym) => { const [y, m] = ym.split('-').map(Number); return { n: new Date(y, m, 0).getDate(), vuoti: (new Date(y, m - 1, 1).getDay() + 6) % 7 }; };
+    const INTESTA = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(g => `<small>${g}</small>`).join('');
+    const calendarioAdmin = (ym, people, pulisci, fn) => {
+        const { n, vuoti } = giorniDelMese(ym);
+        if (!giornoSel.startsWith(ym)) giornoSel = `${ym}-01`;
+        const chi = (key, k) => people.filter(p => ((p.estate_giorni || {})[key] || []).includes(k));
+        const F = [['M','Mattina'], ['P','Pomeriggio'], ['S','Sera']];
+        let celle = '<span></span>'.repeat(vuoti);
+        for (let d = 1; d <= n; d++) {
+            const key = `${ym}-${String(d).padStart(2,'0')}`;
+            celle += `<button type="button" class="cal-day cal-adm ${key === giornoSel ? 'sel' : ''}" aria-pressed="${key === giornoSel}" onclick="${fn}('${key}')"><span class="cal-n">${d}</span>${F.map(([k]) => `<span class="cal-cnt">${k} <b>${chi(key, k).length}</b></span>`).join('')}</button>`;
+        }
+        const titolo = new Date(giornoSel + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+        const det = F.map(([k,l]) => `<div><b>${l}</b>${chi(giornoSel, k).map(p => `<span class="disp-name">${pulisci(p.nome)}</span>`).join('') || '<span class="disp-none">nessuno</span>'}</div>`).join('');
+        return `<div class="cal">${INTESTA}${celle}</div><div class="cal-det"><strong>${titolo}</strong>${det}</div>`;
+    };
     const escD = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
     async function loadDisp() {
@@ -2542,24 +2583,25 @@
         const people = allDisp.filter(p => active.has(p.email.toLowerCase())).map(p => ({ ...p, nome: active.get(p.email.toLowerCase()) })).sort((a,b) => a.nome.localeCompare(b.nome));
         document.getElementById('dm-all').innerHTML = tabsHtml(meseTutti, 'Per settimana', 'dispMeseTutti');
         document.querySelector('#atab-disp .planning-controls').style.display = meseTutti ? 'none' : '';
-        document.getElementById('disp-week').innerHTML = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map((g, i) => {
+        document.getElementById('disp-week').classList.toggle('mese', !!meseTutti);
+        document.getElementById('disp-week').innerHTML = meseTutti ? calendarioAdmin(meseTutti, people, escD, 'dispGiorno') : ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map((g, i) => {
             const d = new Date(lun); d.setDate(lun.getDate() + i);
             const key = d.toLocaleDateString('sv-SE');
             const bands = FASCE.map(([k, l]) => {
                 const who = people.map(p => {
-                    const ex = !meseTutti && p.date ? p.date[key] : undefined;
-                    const ym = meseTutti || key.slice(0,7);
-                    const av = ex !== undefined ? ex : (((eEstivo(ym) ? (p.estate || {})[ym] : p.settimana) || {})[i] || []);
+                    const estivo = eEstivo(key.slice(0,7));
+                    const ex = !estivo && p.date ? p.date[key] : undefined;
+                    const av = estivo ? ((p.estate_giorni || {})[key] || []) : ex !== undefined ? ex : ((p.settimana || {})[i] || []);
                     return av.includes(k) ? `<span class="disp-name ${ex !== undefined ? 'ex' : ''}">${escD(p.nome)}</span>` : '';
                 }).join('');
                 return `<div class="disp-band"><small>${l}</small>${who || '<span class="disp-none">–</span>'}</div>`;
             }).join('');
-            return `<div class="disp-day"><div class="disp-day-head">${g} <b>${meseTutti ? '' : d.getDate()}</b></div>${bands}</div>`;
+            return `<div class="disp-day"><div class="disp-day-head">${g} <b>${d.getDate()}</b></div>${bands}</div>`;
         }).join('');
-        const filled = new Set(people.filter(p => meseTutti ? !!(p.estate || {})[meseTutti] : (Object.values(p.settimana || {}).some(a => a.length) || Object.keys(p.date || {}).length)).map(p => p.email.toLowerCase()));
+        const filled = new Set(people.filter(p => meseTutti ? Object.keys(p.estate_giorni || {}).some(k => k.startsWith(meseTutti)) : (Object.values(p.settimana || {}).some(a => a.length) || Object.keys(p.date || {}).length || Object.keys(p.estate_giorni || {}).length)).map(p => p.email.toLowerCase()));
         const missing = [...active].filter(([email]) => !filled.has(email)).map(([, nome]) => nome).sort((a,b) => a.localeCompare(b)).map(escD);
         const notes = people.filter(p => p.nota).map(p => `<div><b>${escD(p.nome)}:</b> ${escD(p.nota)}</div>`).join('');
-        document.getElementById('disp-extra').innerHTML = `<div class="disp-hint">I nomi tratteggiati sono eccezioni per quella data.</div>${notes}${missing.length ? `<div style="margin-top:8px"><b>Non hanno ancora inserito ${meseTutti ? (ESTATE.find(m => m[0] === meseTutti) || [])[1].toLowerCase() : 'la disponibilità'}:</b> ${missing.join(', ')}</div>` : ''}`;
+        document.getElementById('disp-extra').innerHTML = `<div class="disp-hint">${meseTutti ? "Tocca un giorno per vedere i nomi. M mattina, P pomeriggio, S sera." : "I nomi tratteggiati sono eccezioni per quella data."}</div>${notes}${missing.length ? `<div style="margin-top:8px"><b>Non hanno ancora inserito ${meseTutti ? (ESTATE.find(m => m[0] === meseTutti) || [])[1].toLowerCase() : 'la disponibilità'}:</b> ${missing.join(', ')}</div>` : ''}`;
     };
 
     async function loadCompensi() {
