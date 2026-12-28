@@ -1998,12 +1998,12 @@
     const FRASE_MAIL = 'I turni sono stati predisposti secondo le disponibilità che hai comunicato.';
     const chiaveBrevo = () => { try { return (localStorage.getItem('brevoKey') || '').trim(); } catch(e) { return ''; } };
     let mailPronta = null;
-    function preparaMail() {
+    function preparaMail(turni, privati) {
         const giorni = [...Array(7)].map((_, i) => { const d = new Date(currentWeekStart); d.setDate(d.getDate() + i); return d; });
         const chiavi = giorni.map(formatDate);
         const nomi = new Map(rubrica.map(r => [String(r.email).toLowerCase(), r.nome]));
         const persone = new Map(), senzaMail = [];
-        const tutti = allShiftsData.map(s => s.sostituto ? { ...s, userName: s.sostituto.nome, email: s.sostituto.email } : s).concat(allPrivateShiftsData);
+        const tutti = turni.map(s => s.sostituto ? { ...s, userName: s.sostituto.nome, email: s.sostituto.email } : s).concat(privati);
         tutti.filter(s => chiavi.includes(s.date))
             .sort((a,b) => (a.date + a.start).localeCompare(b.date + b.start))
             .forEach(s => {
@@ -2018,9 +2018,25 @@
         return { periodo: `dal ${g(giorni[0])} al ${g(giorni[6])}`, destinatari: [...persone.values()].sort((a,b) => a.nome.localeCompare(b.nome)), senzaMail: [...new Set(senzaMail)] };
     }
     const escM = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-    window.openMailModal = () => {
+    window.openMailModal = async () => {
         if (!canManageShifts) return;
-        mailPronta = preparaMail();
+        // i turni si rileggono dal database ogni volta: la finestra non dipende da cosa ha già caricato la pagina
+        document.getElementById('mail-periodo').innerText = '';
+        document.getElementById('mail-lista').innerHTML = '<p>Carico i turni...</p>';
+        document.getElementById('mail-stato').innerText = '';
+        document.getElementById('mail-chiave').value = '';
+        mostraChiave(!chiaveBrevo());
+        document.getElementById('mail-invia').disabled = true;
+        document.getElementById('mail-modal').style.display = 'flex';
+        const leggi = async (nome) => { const out = []; (await getDocs(query(collection(db, nome)))).forEach(d => out.push({ id: d.id, ...d.data() })); return out; };
+        try {
+            const [turni, privati] = await Promise.all([leggi('programmazione_turni'), leggi('turni_privati').catch(e => { console.error(e); return []; })]);
+            mailPronta = preparaMail(turni, privati);
+        } catch (e) {
+            console.error(e);
+            document.getElementById('mail-lista').innerHTML = '<p>Non riesco a leggere i turni. Chiudi e riprova.</p>';
+            return;
+        }
         const n = mailPronta.destinatari.length;
         document.getElementById('mail-periodo').innerText = `Settimana ${mailPronta.periodo}`;
         document.getElementById('mail-lista').innerHTML = (n ? mailPronta.destinatari.map(p =>
@@ -2030,10 +2046,6 @@
         const btn = document.getElementById('mail-invia');
         btn.disabled = !n;
         btn.innerText = n ? `Invia ${n} mail` : 'Invia';
-        document.getElementById('mail-stato').innerText = '';
-        document.getElementById('mail-chiave').value = '';
-        mostraChiave(!chiaveBrevo());
-        document.getElementById('mail-modal').style.display = 'flex';
     };
     window.mostraChiave = (si) => {
         document.getElementById('mail-chiave-box').style.display = si ? '' : 'none';
