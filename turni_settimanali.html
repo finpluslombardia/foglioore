@@ -845,11 +845,20 @@
     #mail-lista details { border-top: 1px solid rgba(120,140,170,0.22); padding: 8px 2px; font-size: 0.85rem; text-align: left; }
     #mail-lista summary { cursor: pointer; }
     #mail-lista summary span { color: var(--text-muted); margin-left: 6px; }
-    #mail-lista details div { padding: 4px 0 0 18px; }
+    #mail-lista .mail-testo { margin: 8px 0 4px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.75); border: 1px solid rgba(120,140,170,0.25); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+    #mail-lista .mail-testo small { display: block; color: var(--text-muted); border-bottom: 1px solid rgba(120,140,170,0.22); padding-bottom: 8px; margin-bottom: 8px; }
+    [data-theme="dark"] #mail-lista .mail-testo { background: rgba(255,255,255,0.08); }
     #mail-invia { width: 100%; }
     #mail-invia:disabled { opacity: 0.5; cursor: default; }
 </style>
 <style>.ig-mail { -webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'); mask-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'); }</style>
+<style>@media (max-width: 600px) { #tb-actions .action-buttons-container { flex-wrap: wrap; } #tb-actions #btn-mail-week { flex: 1 1 100%; order: 3; } }</style>
+<style>
+    .tipo-scelta.hidden { display: none !important; }
+    .tipo-scelta .tab-btn, [data-theme="dark"] .tipo-scelta .tab-btn { background: transparent !important; color: var(--text-muted) !important; box-shadow: none !important; border-color: transparent !important; }
+    .tipo-scelta .tab-btn.active, [data-theme="dark"] .tipo-scelta .tab-btn.active { background: #007aff !important; color: #fff !important; }
+    @media (max-width: 600px) { body.is-admin #mob-bottom-bar { display: none; } }
+</style>
 </head>
 <body>
 
@@ -860,6 +869,11 @@
     <div class="modal-box">
         <h3 id="modal-title" style="margin-bottom:15px; color:var(--primary)">Nuovo Turno</h3>
         <input type="hidden" id="p-id">
+        <div id="tipo-turno" class="tab-group tipo-scelta hidden">
+            <button type="button" class="tab-btn active" onclick="scegliTipo('turno')">Turno</button>
+            <button type="button" class="tab-btn" onclick="scegliTipo('privata')">Lezione privata</button>
+        </div>
+        
         
         <!-- TABS PER SCELTA METODO DI INSERIMENTO (NUOVO) -->
         <div id="add-mode-tabs" class="tab-group hidden">
@@ -1001,23 +1015,34 @@
         <button class="modal-close-x" onclick="closeModal('mail-modal')">×</button>
         <h3>Invia i turni per mail</h3>
         <p id="mail-periodo" style="font-weight:700; color:var(--primary)"></p>
-        <p style="font-size:0.8rem; color:var(--text-muted)">Ognuno riceve solo i suoi turni, con la frase: "I turni sono stati predisposti secondo le disponibilità che hai comunicato."</p>
+        <p style="font-size:0.8rem; color:var(--text-muted)">Ognuno riceve solo i suoi turni. Tocca un nome per leggere la sua mail.</p>
         <div id="mail-lista"></div>
         <div id="mail-chiave-box" style="display:none"><label for="mail-chiave" style="font-size:0.8rem">Chiave Brevo (la stessa del Piano Vasca, solo la prima volta)</label><input type="password" id="mail-chiave" autocomplete="off" placeholder="xkeysib-..."></div>
         <p id="mail-cambia" style="font-size:0.75rem; margin:6px 0"><a href="#" onclick="mostraChiave(true); return false;">Cambia chiave Brevo</a></p>
         <p id="mail-stato" role="status" style="font-size:0.85rem"></p>
-        <button id="mail-invia" class="btn-primary" onclick="inviaMail()">Invia</button>
+        <button id="mail-invia" class="btn-primary" onclick="chiediConferma()">Invia</button>
+        <div id="mail-conferma" style="display:none">
+            <p id="mail-domanda" style="font-weight:700"></p>
+            <div style="display:flex; gap:8px">
+                <button class="btn-secondary" style="flex:1" onclick="mostraConferma(false)">Annulla</button>
+                <button class="btn-primary" style="flex:1" onclick="inviaMail()">Sì, invia</button>
+            </div>
+        </div>
     </div>
 </div>
 
 <div id="private-shifts-modal" class="modal-overlay">
     <div class="modal-box" style="max-width:500px; width:95%;">
         <button class="modal-close-x" onclick="closeModal('private-shifts-modal')">×</button>
-        <h3 style="margin-bottom:5px; color:var(--primary)"><i class=ig-lock></i> Turni Privati</h3>
+        <h3 style="margin-bottom:5px; color:var(--primary)"><i class=ig-lock></i> Lezioni private</h3>
         <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:15px;">Non compaiono nella programmazione pubblica: li vedono solo l'admin, la segreteria e il collaboratore assegnato.</p>
 
+        <div id="tipo-privata" class="tab-group tipo-scelta hidden">
+            <button type="button" class="tab-btn" onclick="scegliTipo('turno')">Turno</button>
+            <button type="button" class="tab-btn active" onclick="scegliTipo('privata')">Lezione privata</button>
+        </div>
         <div id="priv-form-container" class="hidden" style="border-bottom:1px solid var(--border-color); padding-bottom:15px; margin-bottom:15px;">
-            <h4 id="priv-form-title" style="margin:0 0 10px 0; color:var(--text-main); font-size:0.9rem;"><i class=ig-plus></i> Nuovo Turno Privato</h4>
+            <h4 id="priv-form-title" style="margin:0 0 10px 0; color:var(--text-main); font-size:0.9rem;"><i class=ig-plus></i> Nuova lezione privata</h4>
             <input type="hidden" id="priv-edit-id" value="">
             <label>Collaboratore</label>
             <select id="priv-user"></select>
@@ -1040,7 +1065,7 @@
             <input type="text" id="priv-note" placeholder="Es. commissione, corso privato...">
             <div style="display:flex; gap:10px; margin-top:12px;">
                 <button id="priv-cancel-edit-btn" class="btn-secondary hidden" onclick="window.resetPrivateForm()" style="flex:1">Annulla modifica</button>
-                <button id="priv-save-btn" class="btn-primary" onclick="savePrivateShift()" style="flex:2"><i class=ig-plus></i> Aggiungi Turno Privato</button>
+                <button id="priv-save-btn" class="btn-primary" onclick="savePrivateShift()" style="flex:2"><i class=ig-plus></i> Aggiungi lezione privata</button>
             </div>
         </div>
 
@@ -1117,7 +1142,7 @@
         <div class="grid-panel"><div class="grid-section-title alt"><span><i class=ig-dumbbell></i> Istruttori & Altri</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('altri')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('altri')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
         <div id="grid-altri" class="week-grid"></div></div>
         <div id="private-grid-section" class="hidden">
-            <div class="grid-panel"><div class="grid-section-title priv"><span><i class=ig-lock></i> Turni Privati (solo Admin/Segreteria)</span></div>
+            <div class="grid-panel"><div class="grid-section-title priv"><span><i class=ig-lock></i> Lezioni private (solo Admin/Segreteria)</span></div>
             <div id="grid-privati" class="week-grid"></div></div>
         </div>
     </div>
@@ -1312,7 +1337,9 @@
 
             // Show Download PDF button for everyone
             document.getElementById('btn-download-pdf').classList.remove('hidden');
-            document.getElementById('btn-ics').classList.remove('hidden');
+            document.getElementById('btn-ics').classList.toggle('hidden', isAdmin);
+            document.getElementById('btn-private-shifts').classList.toggle('hidden', canManageShifts);
+            document.body.classList.toggle('is-admin', isAdmin);
 
             if (canManageShifts) {
                 document.getElementById('btn-add-shift').classList.remove('hidden');
@@ -1476,6 +1503,8 @@
 
     window.openPrivateShiftsModal = () => {
         window.resetPrivateForm();
+        document.getElementById('tipo-privata').classList.toggle('hidden', !canManageShifts);
+        if (canManageShifts) document.getElementById('priv-role').value = 'Lezione individuale';
         document.getElementById('priv-form-container').classList.toggle('hidden', !canManageShifts);
         // Admin/segreteria hanno già la griglia settimanale "Turni Privati" per visualizzarli:
         // qui il modal serve solo per aggiungerli, niente lista doppia. Un collaboratore invece
@@ -1489,8 +1518,8 @@
 
     window.resetPrivateForm = () => {
         document.getElementById('priv-edit-id').value = "";
-        document.getElementById('priv-form-title').innerHTML = "<i class=ig-plus></i> Nuovo Turno Privato";
-        document.getElementById('priv-save-btn').innerHTML = "<i class=ig-plus></i> Aggiungi Turno Privato";
+        document.getElementById('priv-form-title').innerHTML = "<i class=ig-plus></i> Nuova lezione privata";
+        document.getElementById('priv-save-btn').innerHTML = "<i class=ig-plus></i> Aggiungi lezione privata";
         document.getElementById('priv-cancel-edit-btn').classList.add('hidden');
         if (canManageShifts) populatePrivateUserSelect();
         document.getElementById('priv-date').valueAsDate = new Date();
@@ -1526,14 +1555,14 @@
                     email, userName: userObj ? userObj.nome : email,
                     date: dataVal, role, start, end, note: note || ""
                 });
-                window.toast("Turno privato aggiornato");
+                window.toast("Lezione privata aggiornata");
             } else {
                 await addDoc(collection(db, "turni_privati"), {
                     email, userName: userObj ? userObj.nome : email,
                     date: dataVal, role, start, end, note: note || "",
                     createdBy: currentUser.email, createdAt: new Date()
                 });
-                window.toast("Turno privato aggiunto");
+                window.toast("Lezione privata aggiunta");
             }
             window.resetPrivateForm();
             loadPrivateShifts();
@@ -1543,6 +1572,7 @@
     window.openEditPrivateModal = (id) => {
         const s = allPrivateShiftsData.find(x => x.id === id);
         if (!s) return;
+        document.getElementById('tipo-privata').classList.add('hidden');
         document.getElementById('priv-form-container').classList.remove('hidden');
         populatePrivateUserSelect();
         document.getElementById('priv-user').value = s.email;
@@ -1552,7 +1582,7 @@
         document.getElementById('priv-end').value = s.end;
         document.getElementById('priv-note').value = s.note || '';
         document.getElementById('priv-edit-id').value = s.id;
-        document.getElementById('priv-form-title').innerHTML = "<i class=ig-pencil></i> Modifica Turno Privato";
+        document.getElementById('priv-form-title').innerHTML = "<i class=ig-pencil></i> Modifica lezione privata";
         document.getElementById('priv-save-btn').innerHTML = "<i class=ig-save></i> Salva Modifiche";
         document.getElementById('priv-cancel-edit-btn').classList.remove('hidden');
         document.getElementById('private-shifts-modal').style.display = 'flex';
@@ -1582,7 +1612,7 @@
 
     function renderPrivateListRows(container, items, showActions) {
         if (items.length === 0) {
-            container.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:15px 0;">Nessun turno privato al momento.</p>';
+            container.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:15px 0;">Nessuna lezione privata al momento.</p>';
             return;
         }
         container.innerHTML = items.map(it => {
@@ -1637,10 +1667,10 @@
     }
 
     window.deletePrivateShift = async (id) => {
-        if (!confirm("Eliminare questo turno privato?")) return;
+        if (!confirm("Eliminare questa lezione privata?")) return;
         try {
             await deleteDoc(doc(db, "turni_privati", id));
-            window.toast("Turno privato eliminato");
+            window.toast("Lezione privata eliminata");
             if (!canManageShifts) loadPrivateShifts(); // per admin/segreteria ci pensa già il realtime
         } catch(e) { alert("Errore: " + e.message); }
     };
@@ -1913,7 +1943,7 @@
 
     window.switchAddMode = (mode) => {
         currentAddMode = mode;
-        const tabs = document.querySelectorAll('.tab-btn');
+        const tabs = document.querySelectorAll('#add-mode-tabs .tab-btn');
         tabs.forEach(t => t.classList.remove('active'));
         if (mode === 'multi') {
             document.getElementById('multi-day-section').classList.remove('hidden');
@@ -1946,7 +1976,12 @@
         }
     };
 
+    window.scegliTipo = (tipo) => {
+        if (tipo === 'privata') { closeModal('add-shift-modal'); openPrivateShiftsModal(); }
+        else { closeModal('private-shifts-modal'); openAddModal(); }
+    };
     window.openAddModal = () => {
+        document.getElementById('tipo-turno').classList.remove('hidden');
         document.getElementById('modal-title').innerText = "Nuovo Turno";
         document.getElementById('p-id').value = ""; 
         document.getElementById('add-shift-modal').style.display = 'flex';
@@ -1975,6 +2010,7 @@
     };
 
     window.openEditModal = (id, email, date, role, start, end) => {
+        document.getElementById('tipo-turno').classList.add('hidden');
         document.getElementById('modal-title').innerText = "Modifica Turno";
         document.getElementById('p-id').value = id; 
         document.getElementById('p-user').value = email;
@@ -2015,7 +2051,9 @@
                 persone.get(email).turni.push({ giorno: giorno.charAt(0).toUpperCase() + giorno.slice(1), inizio: s.start, fine: s.end, mansione: s.role || '' });
             });
         const g = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
-        return { periodo: `dal ${g(giorni[0])} al ${g(giorni[6])}`, destinatari: [...persone.values()].sort((a,b) => a.nome.localeCompare(b.nome)), senzaMail: [...new Set(senzaMail)] };
+        const numero = getWeekNumber(currentWeekStart);
+        persone.forEach(p => p.settimana = numero);
+        return { numero, periodo: `dal ${g(giorni[0])} al ${g(giorni[6])}`, destinatari: [...persone.values()].sort((a,b) => a.nome.localeCompare(b.nome)), senzaMail: [...new Set(senzaMail)] };
     }
     const escM = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
     window.openMailModal = async () => {
@@ -2027,6 +2065,7 @@
         document.getElementById('mail-chiave').value = '';
         mostraChiave(!chiaveBrevo());
         document.getElementById('mail-invia').disabled = true;
+        mostraConferma(false);
         document.getElementById('mail-modal').style.display = 'flex';
         const leggi = async (nome) => { const out = []; (await getDocs(query(collection(db, nome)))).forEach(d => out.push({ id: d.id, ...d.data() })); return out; };
         try {
@@ -2038,13 +2077,15 @@
             return;
         }
         const n = mailPronta.destinatari.length;
-        document.getElementById('mail-periodo').innerText = `Settimana ${mailPronta.periodo}`;
+        document.getElementById('mail-periodo').innerText = `Settimana ${mailPronta.numero}, ${mailPronta.periodo}`;
         document.getElementById('mail-lista').innerHTML = (n ? mailPronta.destinatari.map(p =>
-            `<details><summary><b>${escM(p.nome)}</b> <span>${p.turni.length} ${p.turni.length === 1 ? 'turno' : 'turni'}</span></summary>${p.turni.map(t => `<div>${escM(t.giorno)}: ${escM(t.inizio)} - ${escM(t.fine)} ${t.mansione ? '(' + escM(t.mansione) + ')' : ''}</div>`).join('')}</details>`).join('')
+            `<details><summary><b>${escM(p.nome)}</b> <span>${p.turni.length} ${p.turni.length === 1 ? 'turno' : 'turni'}</span></summary><div class="mail-testo"><small>A: ${escM(p.email)}<br>Oggetto: I tuoi turni - settimana ${mailPronta.numero}, ${escM(mailPronta.periodo)}</small>${escM(testoMail(p, mailPronta.periodo))}</div></details>`).join('')
             : '<p>Nessun turno in questa settimana.</p>')
             + (mailPronta.senzaMail.length ? `<p><b>Senza email, non riceveranno nulla:</b> ${mailPronta.senzaMail.map(escM).join(', ')}</p>` : '');
         const btn = document.getElementById('mail-invia');
         btn.disabled = !n;
+        mostraConferma(false);
+        const primo = document.querySelector('#mail-lista details'); if (primo) primo.open = true;
         btn.innerText = n ? `Invia ${n} mail` : 'Invia';
     };
     window.mostraChiave = (si) => {
@@ -2053,9 +2094,31 @@
     };
     function testoMail(p, periodo) {
         const righe = p.turni.map(t => `• ${t.giorno}: ${t.inizio} - ${t.fine}${t.mansione ? ' (' + t.mansione + ')' : ''}`).join('\n');
-        return `Ciao ${p.saluto},\n\necco i tuoi turni ${periodo}:\n\n${righe}\n\n${FRASE_MAIL}\n\nPlanning aggiornato: https://finpluslombardia.github.io/foglioore/turni_settimanali.html\n\n${MAIL_MITTENTE.name}`;
+        return [
+            `Ciao ${p.saluto},`,
+            `di seguito trovi i tuoi turni per la settimana ${p.settimana}, ${periodo}:`,
+            righe,
+            `${FRASE_MAIL} Ti chiediamo di controllarli con attenzione e di presentarti con puntualità.`,
+            `SOSTITUZIONI\nOgni sostituzione deve essere comunicata ad Alessia Russo su WhatsApp, il prima possibile, indicando giorno, orario e nome di chi ti sostituisce.`,
+            `Il planning aggiornato è sempre disponibile qui:\nhttps://finpluslombardia.github.io/foglioore/turni_settimanali.html`,
+            `Grazie per la collaborazione e buon lavoro,\n${MAIL_MITTENTE.name}`
+        ].join('\n\n');
     }
+    // secondo passaggio: niente parte senza una conferma esplicita
+    window.chiediConferma = () => {
+        const stato = document.getElementById('mail-stato');
+        if (!document.getElementById('mail-chiave').value.trim() && !chiaveBrevo()) { mostraChiave(true); stato.innerText = 'Incolla prima la chiave Brevo.'; return; }
+        stato.innerText = '';
+        const n = mailPronta.destinatari.length;
+        document.getElementById('mail-domanda').innerText = `Stai per inviare ${n} mail con i turni ${mailPronta.periodo}. Confermi?`;
+        mostraConferma(true);
+    };
+    window.mostraConferma = (si) => {
+        document.getElementById('mail-conferma').style.display = si ? '' : 'none';
+        document.getElementById('mail-invia').style.display = si ? 'none' : '';
+    };
     window.inviaMail = async () => {
+        mostraConferma(false);
         const btn = document.getElementById('mail-invia'), stato = document.getElementById('mail-stato');
         const nuova = document.getElementById('mail-chiave').value.trim();
         const chiave = nuova || chiaveBrevo();
@@ -2070,7 +2133,7 @@
                 const r = await fetch('https://api.brevo.com/v3/smtp/email', {
                     method: 'POST',
                     headers: { accept: 'application/json', 'content-type': 'application/json', 'api-key': chiave },
-                    body: JSON.stringify({ sender: MAIL_MITTENTE, replyTo: { email: MAIL_MITTENTE.email }, to: [{ email: p.email, name: p.nome }], subject: `I tuoi turni ${periodo}`, textContent: testoMail(p, periodo) })
+                    body: JSON.stringify({ sender: MAIL_MITTENTE, replyTo: { email: MAIL_MITTENTE.email }, to: [{ email: p.email, name: p.nome }], subject: `I tuoi turni - settimana ${p.settimana}, ${periodo}`, textContent: testoMail(p, periodo) })
                 });
                 if (r.status === 401 || r.status === 403) {
                     let m = ''; try { m = (await r.json()).message || ''; } catch(e) {}
