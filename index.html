@@ -971,9 +971,29 @@
         .plan-actions button { width: auto; padding: 7px 14px; font-size: 12px; margin: 0; }
     </style>
 <style>
-    .disp-cta { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0 0 18px; padding: 14px 18px; border-radius: 999px; font: inherit; font-weight: 700; color: var(--primary); cursor: pointer; border: 1px solid rgba(0,122,255,0.3); background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(0,122,255,0.1)); box-shadow: 0 4px 14px rgba(0,60,140,0.12), inset 0 1px 0 rgba(255,255,255,0.9); }
-    .disp-cta.hidden { display: none; }
-    [data-theme="dark"] .disp-cta { background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,122,255,0.14)); border-color: rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14); color: #64b5ff; }
+    @media (max-width: 600px) { #disp-btn.btn-turni, #week-btn.btn-turni { padding: 7px 10px; font-size: 0.82rem; gap: 4px; } #disp-btn i, #week-btn i { display: none; } }
+    .disp-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .disp-day { border-radius: 20px; padding: 8px 6px; border: 1px solid var(--glass-border); background: var(--glass-soft); }
+    .disp-day-head { text-align: center; font-size: 0.8rem; margin-bottom: 4px; }
+    .disp-band { display: flex; flex-direction: column; gap: 3px; padding: 6px 0; border-top: 1px solid rgba(120,140,170,0.2); }
+    .disp-band small { font-size: 0.65rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .disp-name { font-size: 0.75rem; border-radius: 10px; padding: 3px 7px; background: rgba(0,122,255,0.12); border: 1px solid rgba(0,122,255,0.22); overflow-wrap: anywhere; }
+    .disp-name.ex { border-style: dashed; border-color: #007aff; }
+    .disp-none, .disp-hint { font-size: 0.75rem; color: var(--text-muted); }
+    .disp-extra { font-size: 0.82rem; margin-top: 10px; }
+    @media (max-width: 800px) { .disp-week { grid-template-columns: 1fr; } }
+</style>
+<style>
+    #app-nav { display: none; }
+    @media (max-width: 600px) {
+        body.has-appnav #app-nav { display: flex; gap: 4px; padding: 5px; margin: 0 0 14px; border-radius: 999px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.7); box-shadow: 0 4px 14px rgba(0,60,140,0.12), inset 0 1px 0 rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); }
+        #app-nav a { flex: 1; text-align: center; padding: 10px 4px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: var(--text-main, inherit); white-space: nowrap; }
+        #app-nav a.on { background: rgba(255,255,255,0.95); color: #007aff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        [data-theme="dark"] body.has-appnav #app-nav { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); box-shadow: none; }
+        [data-theme="dark"] #app-nav a.on { background: rgba(255,255,255,0.16); color: #64b5ff; }
+        body.has-appnav #week-btn, body.has-appnav #disp-btn, body.has-appnav .back-link { display: none !important; }
+        body.has-appnav #theme-btn:only-of-type { margin-left: auto; }
+    }
 </style>
 </head>
 <body>
@@ -991,6 +1011,8 @@
 </div>
 
 <div class="container">
+    <nav id="app-nav" aria-label="Sezioni"><a href="index.html" class="on" aria-current="page">Ore</a><a href="turni_settimanali.html">Turni</a><a href="disponibilita.html">Disponibilità</a></nav>
+    <script>try { if (localStorage.getItem('appnav') === '1') document.body.classList.add('has-appnav'); } catch(e) {}</script>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
         <div>
             <h2 id="welcome-msg" style="margin:0">Login</h2>
@@ -1002,6 +1024,10 @@
                 <i class=ig-calendar></i> <span>Turni</span>
             </button>
 
+            <button id="disp-btn" class="icon-btn-header btn-turni hidden" onclick="window.location.href='disponibilita.html'" title="La mia disponibilità">
+                <i class=ig-note></i> <span>Disponibilità</span>
+            </button>
+
             <button id="notice-btn" class="icon-btn-header hidden" onclick="openNotices()">
                 <i class=ig-bell></i><span id="notice-badge" class="badge hidden">0</span>
             </button>
@@ -1010,7 +1036,6 @@
         </div>
     </div>
 
-    <button id="disp-btn" class="disp-cta hidden" onclick="window.location.href='disponibilita.html'"><i class=ig-calendar></i> <span id="disp-btn-label">La mia disponibilità</span> <span aria-hidden="true">❯</span></button>
 
     <!-- TABS NAV (Visible only when logged in) -->
     <div id="tab-nav" class="tab-container hidden">
@@ -1159,6 +1184,7 @@
             <button data-tab="stagione" onclick="switchAdminTab('stagione')"><i class=ig-trend></i> Stagione</button>
             <button data-tab="anno" onclick="switchAdminTab('anno')"><i class=ig-calendar></i> Anno solare</button>
             <button data-tab="stat" onclick="switchAdminTab('stat')"><i class=ig-chart-bar></i> Statistiche</button>
+            <button data-tab="disp" onclick="switchAdminTab('disp')"><i class=ig-calendar></i> Disponibilità</button>
             <button data-tab="anag" onclick="switchAdminTab('anag')"><i class=ig-wrench></i> Anagrafiche</button>
             <button data-tab="export" onclick="switchAdminTab('export')"><i class=ig-download></i> Esporta</button>
         </div>
@@ -1255,6 +1281,17 @@
         </div>
 
 
+        </div>
+
+        <div id="atab-disp" class="atab">
+            <div class="planning-controls">
+                <button class="week-nav-btn" onclick="changeDispWeek(-7)" title="Settimana precedente">❮</button>
+                <span class="current-week-label" id="disp-week-label">...</span>
+                <button class="week-nav-btn" onclick="changeDispWeek(7)" title="Settimana successiva">❯</button>
+            </div>
+            <div style="max-width:320px; margin:0 auto 14px"><select id="disp-filter" onchange="renderDisp()"><option value="">Tutti i collaboratori</option></select></div>
+            <div id="disp-week" class="disp-week"></div>
+            <div id="disp-extra" class="disp-extra"></div>
         </div>
 
         <div id="atab-anag" class="atab">
@@ -1730,6 +1767,7 @@
             // AGGIUNTO QUI: Nascondi il tasto calendario al login
             if(document.getElementById('week-btn')) document.getElementById('week-btn').classList.add('hidden');
             document.getElementById('disp-btn').classList.add('hidden');
+            { const _n = false; document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
             
             document.getElementById('welcome-msg').innerText = "Login";
         } else {
@@ -1737,8 +1775,8 @@
             noticeBtn.classList.remove('hidden');
             // AGGIUNTO QUI: Mostra il tasto calendario dopo il login
             if(document.getElementById('week-btn')) document.getElementById('week-btn').classList.remove('hidden');
-            document.getElementById('disp-btn').classList.remove('hidden');
-            document.getElementById('disp-btn-label').innerText = currentUser && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() ? 'Disponibilità collaboratori' : 'La mia disponibilità';
+            document.getElementById('disp-btn').classList.toggle('hidden', !!currentUser && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+            { const _n = !!currentUser && currentUser.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase(); document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
         }
     };
 
@@ -2435,8 +2473,61 @@
             else if (adminTab === 'anno') await renderAnno(reload === true);
             else if (adminTab === 'stat') await renderAdminStats(reload === true);
             else if (adminTab === 'anag') renderAnagList();
+            else if (adminTab === 'disp') await loadDisp();
             else if (adminTab === 'export') await renderExport(reload === true);
         } catch (e) { console.error(e); }
+    };
+
+    // ==================== DISPONIBILITÀ (solo lettura; i collaboratori la inseriscono in disponibilita.html) ====================
+    let allDisp = [], dispOffset = 0;
+    const escD = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    async function loadDisp() {
+        const week = document.getElementById('disp-week');
+        const sel = document.getElementById('disp-filter'), chosen = sel.value;
+        sel.innerHTML = '<option value="">Tutti i collaboratori</option>';
+        Object.entries(rubrica).filter(([, u]) => !u.archived).sort((a,b) => a[1].nome.localeCompare(b[1].nome))
+            .forEach(([email, u]) => { const o = document.createElement('option'); o.value = email; o.innerText = u.nome; sel.appendChild(o); });
+        sel.value = chosen;
+        try {
+            const snap = await getDocs(collection(db, "disponibilita"));
+            allDisp = []; snap.forEach(d => allDisp.push({ email: d.id, ...d.data() }));
+            renderDisp();
+        } catch (e) {
+            console.error(e);
+            week.innerHTML = '<div class="disp-hint">Impossibile leggere le disponibilità: controlla che le nuove regole Firebase siano pubblicate.</div>';
+            document.getElementById('disp-extra').innerHTML = '';
+        }
+    }
+    window.changeDispWeek = (days) => { dispOffset += days; renderDisp(); };
+
+    window.renderDisp = () => {
+        const FASCE = [['M','Mattina'], ['P','Pomeriggio'], ['S','Sera']];
+        const oggi = new Date(); oggi.setHours(12,0,0,0);
+        const lun = new Date(oggi); lun.setDate(oggi.getDate() - ((oggi.getDay() + 6) % 7) + dispOffset);
+        const dom = new Date(lun); dom.setDate(lun.getDate() + 6);
+        const short = { day: 'numeric', month: 'short' };
+        document.getElementById('disp-week-label').innerText = `${lun.toLocaleDateString('it-IT', short)} - ${dom.toLocaleDateString('it-IT', short)}`;
+        const only = document.getElementById('disp-filter').value.toLowerCase();
+        const active = new Map(Object.entries(rubrica).filter(([email, u]) => !u.archived && email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() && (!only || email.toLowerCase() === only)).map(([email, u]) => [email.toLowerCase(), u.nome]));
+        const people = allDisp.filter(p => active.has(p.email.toLowerCase())).map(p => ({ ...p, nome: active.get(p.email.toLowerCase()) })).sort((a,b) => a.nome.localeCompare(b.nome));
+        document.getElementById('disp-week').innerHTML = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map((g, i) => {
+            const d = new Date(lun); d.setDate(lun.getDate() + i);
+            const key = d.toLocaleDateString('sv-SE');
+            const bands = FASCE.map(([k, l]) => {
+                const who = people.map(p => {
+                    const ex = p.date ? p.date[key] : undefined;
+                    const av = ex !== undefined ? ex : ((p.settimana || {})[i] || []);
+                    return av.includes(k) ? `<span class="disp-name ${ex !== undefined ? 'ex' : ''}">${escD(p.nome)}</span>` : '';
+                }).join('');
+                return `<div class="disp-band"><small>${l}</small>${who || '<span class="disp-none">–</span>'}</div>`;
+            }).join('');
+            return `<div class="disp-day"><div class="disp-day-head">${g} <b>${d.getDate()}</b></div>${bands}</div>`;
+        }).join('');
+        const filled = new Set(people.filter(p => Object.values(p.settimana || {}).some(a => a.length) || Object.keys(p.date || {}).length).map(p => p.email.toLowerCase()));
+        const missing = [...active].filter(([email]) => !filled.has(email)).map(([, nome]) => nome).sort((a,b) => a.localeCompare(b)).map(escD);
+        const notes = people.filter(p => p.nota).map(p => `<div><b>${escD(p.nome)}:</b> ${escD(p.nota)}</div>`).join('');
+        document.getElementById('disp-extra').innerHTML = `<div class="disp-hint">I nomi tratteggiati sono eccezioni per quella data.</div>${notes}${missing.length ? `<div style="margin-top:8px"><b>Non hanno ancora inserito la disponibilità:</b> ${missing.join(', ')}</div>` : ''}`;
     };
 
     async function loadCompensi() {
