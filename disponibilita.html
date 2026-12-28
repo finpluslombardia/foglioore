@@ -1217,7 +1217,7 @@
             renderWeek();
             if (!isAdmin) document.getElementById('dp-mine').classList.remove('hidden');
         }
-        { const _n = !isAdmin; document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
+        { const _n = true; document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
         document.getElementById('disp-loader').classList.add('hidden');
         loadDisponibilita();
     });
