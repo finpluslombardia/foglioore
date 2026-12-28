@@ -2141,9 +2141,26 @@
 
     // ---------- INVIO DEI TURNI PER MAIL ----------
     // stesso servizio del Piano Vasca (Brevo). La chiave resta solo in questo browser: non è nel codice né nel database.
-    const MAIL_MITTENTE = { name: 'Centro Federale Lampugnano', email: 'info.cflampugnano@gmail.com' };
+    const MAIL_MITTENTE = { name: 'Centro Federale Lampugnano', email: 'cflampugnano@gmail.com' };
     const FRASE_MAIL = 'I turni sono stati predisposti secondo le disponibilità che hai comunicato.';
-    const chiaveBrevo = () => { try { return (localStorage.getItem('brevoKey') || '').trim(); } catch(e) { return ''; } };
+    let chiaveMemo = '';
+    const chiaveBrevo = () => { try { return (localStorage.getItem('brevoKey') || chiaveMemo).trim(); } catch(e) { return chiaveMemo; } };
+    // la chiave sta nel database (documento "riservato/brevo", leggibile solo da admin e segreteria), come nel Piano Vasca:
+    // si incolla una volta sola e vale su tutti i dispositivi. Nel browser ne resta una copia.
+    function tieniQui(v) { chiaveMemo = v; try { localStorage.setItem('brevoKey', v); } catch(e) {} }
+    async function conservaChiave(v) {
+        tieniQui(v);
+        try { await setDoc(doc(db, 'riservato', 'brevo'), { chiave: v, aggiornata: new Date() }); return true; }
+        catch (e) { console.error(e); return false; }
+    }
+    async function caricaChiave() {
+        try {
+            let salvata = '';
+            (await getDocs(query(collection(db, 'riservato')))).forEach(d => { if (d.id === 'brevo') salvata = String(d.data().chiave || '').trim(); });
+            if (salvata) tieniQui(salvata);
+            else if (chiaveBrevo()) await conservaChiave(chiaveBrevo());
+        } catch (e) { console.error(e); }
+    }
     let mailPronta = null;
     function preparaMail(turni, privati) {
         const giorni = [...Array(7)].map((_, i) => { const d = new Date(currentWeekStart); d.setDate(d.getDate() + i); return d; });
@@ -2178,7 +2195,7 @@
         mailPronta = null;
         document.getElementById('mail-stato').innerText = '';
         document.getElementById('mail-chiave').value = '';
-        mostraChiave(!chiaveBrevo());
+        mostraChiave(false);
         document.getElementById('mail-invia').disabled = true;
         mostraConferma(false);
         document.getElementById('mail-modal').style.display = 'flex';
@@ -2191,6 +2208,8 @@
             document.getElementById('mail-lista').innerHTML = '<p>Non riesco a leggere i turni. Chiudi e riprova.</p>';
             return;
         }
+        await caricaChiave();
+        mostraChiave(!chiaveBrevo());
         const n = mailPronta.destinatari.length;
         document.getElementById('mail-periodo').innerText = `Settimana ${mailPronta.numero}, ${mailPronta.periodo}`;
         mailScelti = new Set(mailPronta.destinatari.map(p => p.email));
@@ -2231,12 +2250,12 @@
     }
     window.mostraChiave = (si) => { document.getElementById('mail-chiave-box').style.display = si ? '' : 'none'; };
     // la chiave si salva appena incollata, così non viene più richiesta in questo browser
-    window.salvaChiave = (v) => {
+    window.salvaChiave = async (v) => {
         v = v.trim();
         if (!/^xkeysib-[\w-]{40,}$/.test(v)) return;
-        try { localStorage.setItem('brevoKey', v); } catch(e) { return; }
+        const ovunque = await conservaChiave(v);
         mostraChiave(false);
-        document.getElementById('mail-stato').innerText = 'Chiave salvata.';
+        document.getElementById('mail-stato').innerText = ovunque ? 'Chiave salvata: non te la chiederò più.' : 'Chiave salvata solo in questo browser: mancano le nuove regole Firebase.';
     };
     function testoMail(p, periodo) {
         const righe = p.turni.map(t => `• ${t.giorno}: ${t.inizio} - ${t.fine}${t.mansione ? ' (' + t.mansione + ')' : ''}`).join('\n');
@@ -2285,13 +2304,12 @@
                 if (r.status === 401 || r.status === 403) {
                     let m = ''; try { m = (await r.json()).message || ''; } catch(e) {}
                     stato.innerText = `Brevo ha rifiutato la richiesta. ${m} Controlla la chiave e, in Brevo, "Sicurezza → Indirizzi IP autorizzati". Inviate ${inviate}.`;
-                    try { localStorage.removeItem('brevoKey'); } catch(e) {}
                     document.getElementById('mail-chiave').value = '';
                     mostraChiave(true); btn.disabled = inviate > 0; return;
                 }
                 if (!r.ok) { fallite.push(p.nome); continue; }
                 inviate++;
-                if (inviate === 1 && nuova) { try { localStorage.setItem('brevoKey', nuova); } catch(e) {} }
+                if (inviate === 1 && nuova) await conservaChiave(nuova);
             } catch (e) { console.error(e); fallite.push(p.nome); }
         }
         stato.innerText = `Inviate ${inviate} mail.` + (fallite.length ? ` Non riuscite (controlla in Brevo prima di riprovare): ${fallite.join(', ')}.` : '');
