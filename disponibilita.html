@@ -828,6 +828,42 @@
     @media (max-width: 600px) { .dp-grid { grid-template-columns: 34px repeat(4, minmax(0, 1fr)) !important; gap: 5px !important; } .dp-grid small { font-size: 0.55rem !important; } }
     @media (max-width: 900px) { .cal { gap: 3px; } .cal-day { padding: 4px 2px; border-radius: 9px; } .cal-f { flex-direction: column; } .cal-f button { flex: none; width: 100%; height: 28px; } .cal-cnt { font-size: 0.62rem; } .cal-det > div > b { width: 100%; } }
 </style>
+<style>
+    #dp-manage .dp-bar { border-radius: 24px; padding: 10px 14px; margin: 0 0 16px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.8); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    #dp-manage .dm-tabs { margin: 0; flex: 0 1 420px; }
+    #dp-manage .dp-tools { margin: 0; flex: 0 1 auto; flex-wrap: nowrap; justify-content: flex-end; }
+    #dp-manage .dp-tools .week-navigator, [data-theme="dark"] #dp-manage .dp-tools .week-navigator { padding: 0; min-width: 0; width: auto; background: none; border: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    #dp-manage .dp-tools .nav-arrows { display: flex; align-items: center; gap: 8px; width: auto; }
+    #dp-manage #week-range-label { min-width: 205px; text-align: center; font-size: 0.95rem; }
+    #dp-manage .filter-container, #dp-manage .filter-container select { margin: 0; }
+    [data-theme="dark"] #dp-manage .dp-bar { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.14); }
+    #dp-manage .disp-week:not(.mese) { grid-template-columns: 92px repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 0 4px; }
+    #dp-manage .disp-week:not(.mese) .disp-day, #dp-manage .disp-week:not(.mese) .disp-lab { display: contents; }
+    .disp-lab > div, #dp-manage .disp-week:not(.mese) .disp-day > div { padding: 8px 4px; min-height: 38px; box-sizing: border-box; border-top: 1px solid rgba(120,140,170,0.18); }
+    .disp-lab > div { display: flex; align-items: center; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .disp-lab > div:first-child, #dp-manage .disp-week:not(.mese) .disp-day > .disp-day-head { border-top: none; margin: 0; }
+    #dp-manage .disp-week:not(.mese) .disp-band small { display: none; }
+    #dp-manage .disp-week:not(.mese) .disp-band { justify-content: center; }
+    #dp-manage .disp-week:not(.mese) .disp-none { text-align: center; opacity: 0.45; }
+    .disp-missing summary { cursor: pointer; font-size: 0.85rem; padding: 10px 14px; border-radius: 14px; background: rgba(255,149,0,0.12); border: 1px solid rgba(255,149,0,0.28); list-style-position: inside; }
+    .disp-missing > div { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 2px 0; }
+    .disp-missing > div span { font-size: 0.75rem; border-radius: 999px; padding: 4px 10px; border: 1px solid rgba(120,140,170,0.3); }
+    @media (max-width: 800px) {
+        #dp-manage .dp-bar { padding: 10px; }
+        #dp-manage .dm-tabs { flex: 1 1 100%; }
+        #dp-manage .dm-tabs button { white-space: nowrap; font-size: 0.78rem; }
+        #dp-manage .dp-tools { flex: 1 1 100%; flex-wrap: wrap; justify-content: center; }
+        #dp-manage .dp-tools .week-navigator, #dp-manage .dp-tools .nav-arrows, #dp-manage .filter-container, #dp-manage .filter-container select { width: 100%; }
+        #dp-manage .dp-tools .nav-arrows { justify-content: space-between; }
+        #dp-manage #week-range-label { min-width: 0; }
+        #dp-manage .disp-week:not(.mese) { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; gap: 8px; }
+        #dp-manage .disp-week:not(.mese) .disp-lab { display: none; }
+        #dp-manage .disp-week:not(.mese) .disp-day { display: block; padding: 8px 12px; }
+        #dp-manage .disp-week:not(.mese) .disp-day > div { min-height: 0; padding: 5px 0; }
+        #dp-manage .disp-week:not(.mese) .disp-band { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; }
+        #dp-manage .disp-week:not(.mese) .disp-band small { display: block; width: 90px; }
+    }
+</style>
 </head>
 <body>
 <div id="toast">Notifica</div>
@@ -846,6 +882,8 @@
     <div id="disp-loader" class="disp-hint">Caricamento...</div>
 
     <div id="dp-manage" class="hidden">
+        <div class="dp-bar">
+        <div id="dm-all" class="dm-tabs"></div>
         <div class="dp-tools">
             <div class="week-navigator">
                 <div class="nav-arrows">
@@ -856,7 +894,7 @@
             </div>
             <div class="filter-container"><select id="dp-filter" onchange="applyUserFilter(this.value)"><option value="">Tutti i collaboratori</option></select></div>
         </div>
-        <div id="dm-all" class="dm-tabs"></div>
+        </div>
         <div class="grid-panel">
             <div id="disp-week" class="disp-week"></div>
             <div id="disp-extra" class="disp-extra"></div>
@@ -1158,7 +1196,7 @@
         document.getElementById('dm-all').innerHTML = tabsHtml(meseTutti, 'Per settimana', 'dispMeseTutti');
         document.querySelector('#dp-manage .week-navigator').style.display = meseTutti ? 'none' : '';
         week.classList.toggle('mese', !!meseTutti);
-        week.innerHTML = meseTutti ? calendarioAdmin(meseTutti, people, esc, 'dispGiorno') : GIORNI.map((g, i) => {
+        week.innerHTML = meseTutti ? calendarioAdmin(meseTutti, people, esc, 'dispGiorno') : `<div class="disp-lab"><div></div>${FASCE.map(f => `<div>${f[1]}</div>`).join('')}</div>` + GIORNI.map((g, i) => {
             const d = new Date(currentWeekStart); d.setDate(d.getDate() + i);
             const key = formatDate(d);
             const bands = FASCE.map(([k,l]) => {
@@ -1175,7 +1213,7 @@
         const filled = new Set(allDisp.filter(p => meseTutti ? Object.keys(p.estate_giorni || {}).some(k => k.startsWith(meseTutti)) : (Object.values(p.settimana || {}).some(a => a.length) || Object.keys(p.date || {}).length || Object.keys(p.estate_giorni || {}).length)).map(p => p.email.toLowerCase()));
         const missing = rubrica.filter(r => r.email.toLowerCase() !== ADMIN_EMAIL && !filled.has(r.email.toLowerCase()) && (!only || r.email.toLowerCase() === only)).map(r => esc(r.nome));
         const notes = people.filter(p => p.nota).map(p => `<div><b>${esc(p.nome)}:</b> ${esc(p.nota)}</div>`).join('');
-        extra.innerHTML = `<div class="disp-hint">${meseTutti ? "Tocca un giorno per vedere i nomi. A apertura, M mattina, P pomeriggio, S sera." : "I nomi tratteggiati sono eccezioni per quella data."}</div>${notes ? `<div class="disp-notes">${notes}</div>` : ''}${missing.length ? `<div class="disp-missing"><b>Non hanno ancora inserito ${meseTutti ? (ESTATE.find(m => m[0] === meseTutti) || [])[1].toLowerCase() : 'la disponibilità'}:</b> ${missing.join(', ')}</div>` : ''}`;
+        extra.innerHTML = `<div class="disp-hint">${meseTutti ? "Tocca un giorno per vedere i nomi. A apertura, M mattina, P pomeriggio, S sera." : "I nomi tratteggiati sono eccezioni per quella data."}</div>${notes ? `<div class="disp-notes">${notes}</div>` : ''}${missing.length ? `<details class="disp-missing"><summary>Mancano ${meseTutti ? (ESTATE.find(m => m[0] === meseTutti) || [])[1].toLowerCase() : 'le disponibilità'} di <b>${missing.length}</b> ${missing.length === 1 ? 'persona' : 'persone'}</summary><div>${missing.map(n => `<span>${n}</span>`).join('')}</div></details>` : ''}`;
     }
 
     function renderWeek() {
