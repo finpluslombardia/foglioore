@@ -1014,9 +1014,9 @@
 <style>
     .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
     .cal > small { text-align: center; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
-    .cal-day { border: 1px solid rgba(120,140,170,0.25); border-radius: 12px; padding: 5px 4px; background: rgba(255,255,255,0.55); min-width: 0; }
-    .cal-day.vuoto { border-style: dashed; background: transparent; }
-    .cal-day.off { background: rgba(120,130,150,0.16); }
+    .cal .cal-day { border: 1px solid rgba(120,140,170,0.25); border-radius: 12px; padding: 5px 4px; background: rgba(255,255,255,0.55); min-width: 0; }
+    .cal .cal-day.vuoto { border-style: dashed; background: transparent; }
+    .cal .cal-day.off { background: rgba(120,130,150,0.16); }
     .cal-n { display: block; text-align: center; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
     .cal-f { display: flex; gap: 3px; }
     .cal-f button { flex: 1; width: auto; min-width: 0; height: 30px; margin: 0; padding: 0; border-radius: 9px; border: 1px solid rgba(120,140,170,0.3); background: rgba(255,255,255,0.8); box-shadow: none; color: var(--text-muted); font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
@@ -1031,9 +1031,9 @@
     .qf-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin: 12px 2px 6px; }
     .qf-date { font: inherit; font-size: 0.85rem; color: inherit; border-radius: 999px; padding: 7px 12px; border: 1px solid rgba(120,140,170,0.3); background: rgba(255,255,255,0.7); width: auto; margin: 0; }
     #disp-week.mese { display: block; }
-    [data-theme="dark"] .cal-day:not(.vuoto):not(.off), [data-theme="dark"] .cal-f button:not(.on), [data-theme="dark"] .qf-date { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); }
+    [data-theme="dark"] .cal .cal-day:not(.vuoto):not(.off), [data-theme="dark"] .cal-f button:not(.on), [data-theme="dark"] .qf-date { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); }
     @media (max-width: 600px) { .dp-grid { grid-template-columns: 34px repeat(4, minmax(0, 1fr)) !important; gap: 5px !important; } .dp-grid small { font-size: 0.55rem !important; } }
-    @media (max-width: 900px) { .cal { gap: 3px; } .cal-day { padding: 4px 2px; border-radius: 9px; } .cal-f { flex-direction: column; } .cal-f button { flex: none; width: 100%; height: 28px; } .cal-cnt { font-size: 0.62rem; } .cal-det > div > b { width: 100%; } }
+    @media (max-width: 900px) { .cal { gap: 3px; } .cal .cal-day { padding: 4px 2px; border-radius: 9px; } .cal-f { flex-direction: column; } .cal-f button { flex: none; width: 100%; height: 28px; } .cal-cnt { font-size: 0.62rem; } .cal-det > div > b { width: 100%; } }
 </style>
 </head>
 <body>
