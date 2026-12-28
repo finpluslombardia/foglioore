@@ -1035,6 +1035,14 @@
     @media (max-width: 600px) { .dp-grid { grid-template-columns: 34px repeat(4, minmax(0, 1fr)) !important; gap: 5px !important; } .dp-grid small { font-size: 0.55rem !important; } }
     @media (max-width: 900px) { .cal { gap: 3px; } .cal .cal-day { padding: 4px 2px; border-radius: 9px; } .cal-f { flex-direction: column; } .cal-f button { flex: none; width: 100%; height: 28px; } .cal-cnt { font-size: 0.62rem; } .cal-det > div > b { width: 100%; } }
 </style>
+<style>
+    body.is-admin .page-head { display: none !important; }
+    body .admin-tabs, [data-theme="dark"] body .admin-tabs { gap: 2px; padding: 0; margin: 0 auto 22px; width: max-content; max-width: 100%; border-radius: 0; background: none; border: none; border-bottom: 1px solid rgba(120,140,170,0.25); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    body .admin-tabs button, [data-theme="dark"] body .admin-tabs button { padding: 8px 14px 10px; border-radius: 0; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); background: none; box-shadow: none; border: none; border-bottom: 2px solid transparent; transform: none; }
+    body .admin-tabs button:hover { color: var(--text-main); }
+    body .admin-tabs button.active, [data-theme="dark"] body .admin-tabs button.active { color: var(--primary); border-bottom-color: var(--primary); background: none; box-shadow: none; }
+    @media (max-width: 600px) { body .admin-tabs { width: 100%; } body .admin-tabs button { padding: 8px 10px 9px; font-size: 0.8rem; } }
+</style>
 </head>
 <body>
 
@@ -1058,7 +1066,7 @@
     </div>
     <nav id="app-nav" aria-label="Sezioni"><a href="index.html" class="on" aria-current="page">Ore</a><a href="turni_settimanali.html">Turni</a><a href="disponibilita.html">Disponibilità</a></nav>
     <script>try { if (localStorage.getItem('appnav') === '1') document.body.classList.add('has-appnav'); } catch(e) {}</script>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+    <div class="page-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
         <div>
             <h2 id="welcome-msg" style="margin:0">Login</h2>
             <span id="admin-indicator" class="hidden" style="background:#fef3c7; color:#d97706; padding:2px 8px; border-radius:12px; font-size:0.65rem; font-weight:700; margin-left:5px">ADMIN</span>
@@ -1821,7 +1829,7 @@
             // AGGIUNTO QUI: Mostra il tasto calendario dopo il login
             if(document.getElementById('week-btn')) document.getElementById('week-btn').classList.remove('hidden');
             document.getElementById('disp-btn').classList.toggle('hidden', !!currentUser && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-            { const _n = !!currentUser; document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
+            { const _n = !!currentUser; document.body.classList.toggle('is-admin', _n && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()); document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
         }
     };
 
