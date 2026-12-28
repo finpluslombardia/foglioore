@@ -984,16 +984,25 @@
     @media (max-width: 800px) { .disp-week { grid-template-columns: 1fr; } }
 </style>
 <style>
-    #app-nav { display: none; }
-    @media (max-width: 600px) {
-        body.has-appnav #app-nav { display: flex; gap: 4px; padding: 5px; margin: 0 0 14px; border-radius: 999px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.7); box-shadow: 0 4px 14px rgba(0,60,140,0.12), inset 0 1px 0 rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); }
-        #app-nav a { flex: 1; text-align: center; padding: 10px 4px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: var(--text-main, inherit); white-space: nowrap; }
-        #app-nav a.on { background: rgba(255,255,255,0.95); color: #007aff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        [data-theme="dark"] body.has-appnav #app-nav { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); box-shadow: none; }
-        [data-theme="dark"] #app-nav a.on { background: rgba(255,255,255,0.16); color: #64b5ff; }
-        body.has-appnav #week-btn, body.has-appnav #disp-btn, body.has-appnav .back-link { display: none !important; }
-        body.has-appnav #theme-btn:only-of-type { margin-left: auto; }
-    }
+    #app-nav, #app-foot { display: none; }
+    body.has-appnav #app-nav { display: flex; gap: 4px; padding: 5px; width: 100%; max-width: 460px; box-sizing: border-box; margin: 0 auto 18px; border-radius: 999px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.7); box-shadow: 0 4px 14px rgba(0,60,140,0.12), inset 0 1px 0 rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); }
+    #app-nav a { flex: 1; text-align: center; padding: 10px 4px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: var(--text-main, inherit); white-space: nowrap; }
+    #app-nav a:hover { background: rgba(255,255,255,0.5); }
+    #app-nav a.on { background: rgba(255,255,255,0.95); color: #007aff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    [data-theme="dark"] body.has-appnav #app-nav { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); box-shadow: none; }
+    [data-theme="dark"] #app-nav a:hover { background: rgba(255,255,255,0.08); }
+    [data-theme="dark"] #app-nav a.on { background: rgba(255,255,255,0.16); color: #64b5ff; }
+    body.has-appnav #app-foot { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 26px 0 8px; padding-top: 18px; border-top: 1px solid rgba(120,140,170,0.25); }
+    #app-foot .af-btn { width: auto; height: 40px; margin: 0; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--text-main, inherit); cursor: pointer; border: 1px solid rgba(120,140,170,0.3); background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.45)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8); }
+    #app-foot .af-theme { width: 44px; padding: 0; font-size: 1rem; }
+    #app-foot .af-d { display: none; }
+    [data-theme="dark"] #app-foot .af-l { display: none; }
+    [data-theme="dark"] #app-foot .af-d { display: inline-block; }
+    [data-theme="dark"] #app-foot .af-btn { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); box-shadow: none; }
+    body.has-appnav #week-btn, body.has-appnav #disp-btn, body.has-appnav .back-link, body.has-appnav .dp-top,
+    body.has-appnav #theme-btn, body.has-appnav #logout-btn, body.has-appnav #mob-bottom-actions, body.has-appnav #pwd-home { display: none !important; }
+    body.has-appnav #top-actions { margin-left: auto; }
+    #notice-btn { display: none !important; }
 </style>
 </head>
 <body>
@@ -1011,6 +1020,11 @@
 </div>
 
 <div class="container">
+    <div id="app-foot">
+        <button type="button" class="af-btn" onclick="document.getElementById('pwd-modal').style.display='flex'">Cambia Password</button>
+        <button type="button" class="af-btn af-theme" aria-label="Modalità chiara o scura" onclick="toggleTheme()"><i class="ig-moon af-l"></i><i class="ig-sun af-d"></i></button>
+        <button type="button" class="af-btn" onclick="appLogout()">Esci</button>
+    </div>
     <nav id="app-nav" aria-label="Sezioni"><a href="index.html" class="on" aria-current="page">Ore</a><a href="turni_settimanali.html">Turni</a><a href="disponibilita.html">Disponibilità</a></nav>
     <script>try { if (localStorage.getItem('appnav') === '1') document.body.classList.add('has-appnav'); } catch(e) {}</script>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
@@ -1879,6 +1893,8 @@
             document.getElementById('notice-btn').classList.remove('hidden');
 
             loadNotices();
+            // arrivo dalle altre pagine con "Cambia Password"
+            if (location.hash === '#password') { history.replaceState(null, '', location.pathname); document.getElementById('pwd-modal').style.display = 'flex'; }
             
             const isAdmin = user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
             const baseView = isAdmin ? 'admin-view' : 'collaborator-view';
@@ -4328,6 +4344,9 @@
         const a = document.createElement("a"); a.href = url; a.download = filename;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
     }
+
+    { const f = document.getElementById('app-foot'); document.querySelector('.container').appendChild(f); }
+    window.appLogout = () => document.getElementById('logout-btn').click();
 </script>
 <script>
     // Mobile: tap su un turno per aprire/chiudere i dettagli
