@@ -1284,7 +1284,7 @@
             isAdmin = (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
             canManageShifts = isAdmin || (user.email.toLowerCase() === SEGRETARIA_EMAIL.toLowerCase());
             
-            { const _n = !isAdmin; document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
+            { const _n = true; document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
 
             // Show Download PDF button for everyone
             document.getElementById('btn-download-pdf').classList.remove('hidden');
