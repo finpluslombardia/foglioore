@@ -1004,6 +1004,13 @@
     body.has-appnav #top-actions { margin-left: auto; }
     #notice-btn { display: none !important; }
 </style>
+<style>
+    .dm-tabs { display: flex; gap: 4px; padding: 5px; margin: 0 auto 14px; max-width: 520px; box-sizing: border-box; border-radius: 999px; background: rgba(255,255,255,0.5); border: 1px solid rgba(120,140,170,0.25); }
+    .dm-tabs button { flex: 1; width: auto; margin: 0; padding: 9px 4px; border: none; border-radius: 999px; background: transparent; box-shadow: none; font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--text-main, inherit); cursor: pointer; }
+    .dm-tabs button.on { background: #007aff; color: #fff; }
+    [data-theme="dark"] .dm-tabs { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); }
+    .dm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+</style>
 </head>
 <body>
 
@@ -1298,6 +1305,7 @@
         </div>
 
         <div id="atab-disp" class="atab">
+            <div id="dm-all" class="dm-tabs"></div>
             <div class="planning-controls">
                 <button class="week-nav-btn" onclick="changeDispWeek(-7)" title="Settimana precedente">❮</button>
                 <span class="current-week-label" id="disp-week-label">...</span>
@@ -2495,7 +2503,12 @@
     };
 
     // ==================== DISPONIBILITÀ (solo lettura; i collaboratori la inseriscono in disponibilita.html) ====================
-    let allDisp = [], dispOffset = 0;
+    let allDisp = [], dispOffset = 0, meseTutti = '';
+    const ESTATE_ANNO = new Date().getFullYear() + (new Date().getMonth() > 7 ? 1 : 0);
+    const ESTATE = [[`${ESTATE_ANNO}-06`, 'Giugno'], [`${ESTATE_ANNO}-07`, 'Luglio'], [`${ESTATE_ANNO}-08`, 'Agosto']];
+    const eEstivo = (ym) => ['06','07','08'].includes(ym.slice(5));
+    const tabsHtml = (cur, first, fn) => [['', first], ...ESTATE].map(([k,l]) => `<button type="button" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}" onclick="${fn}('${k}')">${l}</button>`).join('');
+    window.dispMeseTutti = (k) => { meseTutti = k; renderDisp(); };
     const escD = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
     async function loadDisp() {
@@ -2527,23 +2540,26 @@
         const only = document.getElementById('disp-filter').value.toLowerCase();
         const active = new Map(Object.entries(rubrica).filter(([email, u]) => !u.archived && email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() && (!only || email.toLowerCase() === only)).map(([email, u]) => [email.toLowerCase(), u.nome]));
         const people = allDisp.filter(p => active.has(p.email.toLowerCase())).map(p => ({ ...p, nome: active.get(p.email.toLowerCase()) })).sort((a,b) => a.nome.localeCompare(b.nome));
+        document.getElementById('dm-all').innerHTML = tabsHtml(meseTutti, 'Per settimana', 'dispMeseTutti');
+        document.querySelector('#atab-disp .planning-controls').style.display = meseTutti ? 'none' : '';
         document.getElementById('disp-week').innerHTML = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map((g, i) => {
             const d = new Date(lun); d.setDate(lun.getDate() + i);
             const key = d.toLocaleDateString('sv-SE');
             const bands = FASCE.map(([k, l]) => {
                 const who = people.map(p => {
-                    const ex = p.date ? p.date[key] : undefined;
-                    const av = ex !== undefined ? ex : ((p.settimana || {})[i] || []);
+                    const ex = !meseTutti && p.date ? p.date[key] : undefined;
+                    const ym = meseTutti || key.slice(0,7);
+                    const av = ex !== undefined ? ex : (((eEstivo(ym) ? (p.estate || {})[ym] : p.settimana) || {})[i] || []);
                     return av.includes(k) ? `<span class="disp-name ${ex !== undefined ? 'ex' : ''}">${escD(p.nome)}</span>` : '';
                 }).join('');
                 return `<div class="disp-band"><small>${l}</small>${who || '<span class="disp-none">–</span>'}</div>`;
             }).join('');
-            return `<div class="disp-day"><div class="disp-day-head">${g} <b>${d.getDate()}</b></div>${bands}</div>`;
+            return `<div class="disp-day"><div class="disp-day-head">${g} <b>${meseTutti ? '' : d.getDate()}</b></div>${bands}</div>`;
         }).join('');
-        const filled = new Set(people.filter(p => Object.values(p.settimana || {}).some(a => a.length) || Object.keys(p.date || {}).length).map(p => p.email.toLowerCase()));
+        const filled = new Set(people.filter(p => meseTutti ? !!(p.estate || {})[meseTutti] : (Object.values(p.settimana || {}).some(a => a.length) || Object.keys(p.date || {}).length)).map(p => p.email.toLowerCase()));
         const missing = [...active].filter(([email]) => !filled.has(email)).map(([, nome]) => nome).sort((a,b) => a.localeCompare(b)).map(escD);
         const notes = people.filter(p => p.nota).map(p => `<div><b>${escD(p.nome)}:</b> ${escD(p.nota)}</div>`).join('');
-        document.getElementById('disp-extra').innerHTML = `<div class="disp-hint">I nomi tratteggiati sono eccezioni per quella data.</div>${notes}${missing.length ? `<div style="margin-top:8px"><b>Non hanno ancora inserito la disponibilità:</b> ${missing.join(', ')}</div>` : ''}`;
+        document.getElementById('disp-extra').innerHTML = `<div class="disp-hint">I nomi tratteggiati sono eccezioni per quella data.</div>${notes}${missing.length ? `<div style="margin-top:8px"><b>Non hanno ancora inserito ${meseTutti ? (ESTATE.find(m => m[0] === meseTutti) || [])[1].toLowerCase() : 'la disponibilità'}:</b> ${missing.join(', ')}</div>` : ''}`;
     };
 
     async function loadCompensi() {
