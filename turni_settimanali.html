@@ -769,6 +769,36 @@
     body.has-appnav #top-actions { margin-left: auto; }
     #notice-btn { display: none !important; }
 </style>
+<style>
+    @media (min-width: 601px) {
+        .wk-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .wk-row .week-navigator, .wk-row .controls-row { margin: 0; }
+        .wk-row .controls-row { margin-left: auto; }
+    }
+</style>
+<style>
+    #btn-download-pdf { display: none !important; }
+    .sum-hours { white-space: nowrap; margin-left: 10px; }
+    /* colonne tutte uguali, anche quando un giorno è vuoto */
+    @media (min-width: 901px) {
+        .grid-panel .week-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+        .grid-panel #grid-altri.week-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    .grid-panel .day-column { min-width: 0; }
+    .grid-panel .day-column:has(.day-date.today) { border-color: #007aff; box-shadow: 0 0 0 2px rgba(0,122,255,0.28); }
+    .day-date.today { display: inline-block; min-width: 26px; padding: 1px 6px; box-sizing: border-box; border-radius: 999px; background: #007aff; color: #fff !important; text-align: center; text-decoration: none; border: none; }
+    .grid-panel .shifts-container:empty::after { content: "–"; display: block; text-align: center; padding: 8px 0; color: var(--text-muted); opacity: 0.6; }
+    /* turno: orario sopra, nome sotto per intero */
+    .grid-panel .shift-card { padding: 8px 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.9); border-left: 4px solid var(--tint, var(--primary)); background: linear-gradient(135deg, color-mix(in srgb, var(--tint, #007aff) 9%, #fff), rgba(255,255,255,0.85)); }
+    .grid-panel .shift-content-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .grid-panel .shift-time-badge { background: none; border: none; box-shadow: none; padding: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; color: color-mix(in srgb, var(--tint, #007aff) 70%, #222); font-variant-numeric: tabular-nums; }
+    .grid-panel .shift-user-inline { font-size: 0.86rem; font-weight: 700; line-height: 1.25; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+    .grid-panel .shift-role { margin-top: 2px; }
+    .grid-panel .shift-card.is-mine { border: 2px solid #007aff; border-left-width: 5px; background: linear-gradient(135deg, rgba(0,122,255,0.20), rgba(0,122,255,0.08)); }
+    [data-theme="dark"] .grid-panel .shift-card { border-color: rgba(255,255,255,0.14); border-left-color: var(--tint, var(--primary)); background: linear-gradient(135deg, color-mix(in srgb, var(--tint, #0a84ff) 22%, transparent), rgba(255,255,255,0.05)); }
+    [data-theme="dark"] .grid-panel .shift-card.is-mine { border-color: #0a84ff; background: rgba(10,132,255,0.24); }
+    [data-theme="dark"] .grid-panel .shift-time-badge { background: none; border: none; color: color-mix(in srgb, var(--tint, #0a84ff) 55%, #fff); }
+</style>
 </head>
 <body>
 
@@ -973,7 +1003,7 @@
 
     <div class="week-header">
         <div style="flex: 1;">
-            <h2 style="margin:0">Programmazione Turni</h2>
+            <div class="wk-row">
             <div class="week-navigator">
                 <div class="nav-arrows">
                     <button onclick="changeWeek(-1)">❮</button>
@@ -1000,6 +1030,7 @@
                         <span>Solo i miei turni</span>
                     </label>
                 </div>
+            </div>
             </div>
         </div>
         <div style="display:flex; flex-direction:column; gap:5px; margin-top:10px;">
@@ -1030,7 +1061,7 @@
     </div>
 
     <div id="weekly-summary-section" class="hidden">
-        <div class="grid-panel"><div class="grid-section-title sum"><i class=ig-chart-bar></i> Riepilogo Ore Settimanale</div>
+        <div class="grid-panel"><div class="grid-section-title sum"><span><i class=ig-chart-bar></i> Riepilogo Ore Settimanale</span></div>
         <div id="weekly-summary-grid" class="summary-grid"></div></div>
     </div>
 </div>
