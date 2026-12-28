@@ -2162,12 +2162,14 @@
         } catch (e) { console.error(e); }
     }
     let mailPronta = null;
-    function preparaMail(turni, privati) {
+    function preparaMail(turni) {
         const giorni = [...Array(7)].map((_, i) => { const d = new Date(currentWeekStart); d.setDate(d.getDate() + i); return d; });
         const chiavi = giorni.map(formatDate);
         const nomi = new Map(rubrica.map(r => [String(r.email).toLowerCase(), r.nome]));
         const persone = new Map(), senzaMail = [];
-        const tutti = turni.map(s => s.sostituto ? { ...s, userName: s.sostituto.nome, email: s.sostituto.email } : s).concat(privati);
+        // la mail riguarda solo gli assistenti bagnanti: istruttori, segreteria e lezioni private restano fuori
+        const tutti = turni.filter(s => String(s.role || '').trim().toLowerCase() === 'assistente bagnanti')
+            .map(s => s.sostituto ? { ...s, userName: s.sostituto.nome, email: s.sostituto.email } : s);
         tutti.filter(s => chiavi.includes(s.date))
             .sort((a,b) => (a.date + a.start).localeCompare(b.date + b.start))
             .forEach(s => {
@@ -2181,7 +2183,8 @@
         const g = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
         const numero = getWeekNumber(currentWeekStart);
         persone.forEach(p => p.settimana = numero);
-        return { numero, periodo: `dal ${g(giorni[0])} al ${g(giorni[6])}`, destinatari: [...persone.values()].sort((a,b) => a.nome.localeCompare(b.nome)), senzaMail: [...new Set(senzaMail)] };
+        const gg = d => d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        return { numero, oggetto: `Turni - Settimana ${numero}, dal ${gg(giorni[0])} al ${gg(giorni[6])}`, periodo: `dal ${g(giorni[0])} al ${g(giorni[6])}`, destinatari: [...persone.values()].sort((a,b) => a.nome.localeCompare(b.nome)), senzaMail: [...new Set(senzaMail)] };
     }
     const escM = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
     window.openMailModal = async () => {
@@ -2201,8 +2204,7 @@
         document.getElementById('mail-modal').style.display = 'flex';
         const leggi = async (nome) => { const out = []; (await getDocs(query(collection(db, nome)))).forEach(d => out.push({ id: d.id, ...d.data() })); return out; };
         try {
-            const [turni, privati] = await Promise.all([leggi('programmazione_turni'), leggi('turni_privati').catch(e => { console.error(e); return []; })]);
-            mailPronta = preparaMail(turni, privati);
+            mailPronta = preparaMail(await leggi('programmazione_turni'));
         } catch (e) {
             console.error(e);
             document.getElementById('mail-lista').innerHTML = '<p>Non riesco a leggere i turni. Chiudi e riprova.</p>';
@@ -2216,7 +2218,7 @@
         mailAperto = n ? mailPronta.destinatari[0].email : null;
         document.getElementById('mail-lista').innerHTML = (n ? mailPronta.destinatari.map((p, i) =>
             `<div class="mail-riga" data-i="${i}"><input type="checkbox" checked aria-label="Invia a ${escM(p.nome)}" onchange="mailScegli(${i}, this.checked)"><button type="button" onclick="mailMostra(${i})"><b>${escM(p.nome)}</b><span>${p.turni.length} ${p.turni.length === 1 ? 'turno' : 'turni'}</span></button></div>`).join('')
-            : '<p>Nessun turno in questa settimana.</p>')
+            : '<p>Nessun turno di assistenti bagnanti in questa settimana.</p>')
             + (mailPronta.senzaMail.length ? `<p><b>Senza email, non riceveranno nulla:</b> ${mailPronta.senzaMail.map(escM).join(', ')}</p>` : '');
         mailAnteprima();
         mailAggiorna();
@@ -2225,7 +2227,7 @@
     function mailAnteprima() {
         const box = document.getElementById('mail-anteprima');
         const p = mailPronta && mailPronta.destinatari.find(x => x.email === mailAperto);
-        box.innerHTML = p ? `<small>A: ${escM(p.email)}<br>Oggetto: I tuoi turni - settimana ${mailPronta.numero}, ${escM(mailPronta.periodo)}</small>${escM(testoMail(p, mailPronta.periodo))}` : '';
+        box.innerHTML = p ? `<small>A: ${escM(p.email)}<br>Oggetto: ${escM(mailPronta.oggetto)}</small>${escM(testoMail(p, mailPronta.periodo))}` : '';
         document.querySelectorAll('.mail-riga').forEach(r => r.classList.toggle('on', !!p && mailPronta.destinatari[r.dataset.i].email === p.email));
         // da telefono l'anteprima sta sotto il nome toccato, da computer nella colonna a destra
         const riga = document.querySelector('.mail-riga.on');
@@ -2299,7 +2301,7 @@
                 const r = await fetch('https://api.brevo.com/v3/smtp/email', {
                     method: 'POST',
                     headers: { accept: 'application/json', 'content-type': 'application/json', 'api-key': chiave },
-                    body: JSON.stringify({ sender: MAIL_MITTENTE, replyTo: { email: MAIL_MITTENTE.email }, to: [{ email: p.email, name: p.nome }], subject: `I tuoi turni - settimana ${p.settimana}, ${periodo}`, textContent: testoMail(p, periodo) })
+                    body: JSON.stringify({ sender: MAIL_MITTENTE, replyTo: { email: MAIL_MITTENTE.email }, to: [{ email: p.email, name: p.nome }], subject: mailPronta.oggetto, textContent: testoMail(p, periodo) })
                 });
                 if (r.status === 401 || r.status === 403) {
                     let m = ''; try { m = (await r.json()).message || ''; } catch(e) {}
