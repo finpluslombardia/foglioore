@@ -797,6 +797,13 @@
     body.has-appnav #top-actions { margin-left: auto; }
     #notice-btn { display: none !important; }
 </style>
+<style>
+    .dm-tabs { display: flex; gap: 4px; padding: 5px; margin: 0 auto 14px; max-width: 520px; box-sizing: border-box; border-radius: 999px; background: rgba(255,255,255,0.5); border: 1px solid rgba(120,140,170,0.25); }
+    .dm-tabs button { flex: 1; width: auto; margin: 0; padding: 9px 4px; border: none; border-radius: 999px; background: transparent; box-shadow: none; font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--text-main, inherit); cursor: pointer; }
+    .dm-tabs button.on { background: #007aff; color: #fff; }
+    [data-theme="dark"] .dm-tabs { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); }
+    .dm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+</style>
 </head>
 <body>
 <div id="toast">Notifica</div>
@@ -812,7 +819,6 @@
         <a onclick="location.href='index.html'" class="back-link">❮ Torna al Foglio Ore</a>
         <button id="theme-btn" class="btn-secondary" onclick="toggleTheme()" style="padding:5px 10px; width:auto;"><i class=ig-moon></i></button>
     </div>
-    <h2 class="dp-title" id="dp-title">Disponibilità</h2>
     <div id="disp-loader" class="disp-hint">Caricamento...</div>
 
     <div id="dp-manage" class="hidden">
@@ -826,6 +832,7 @@
             </div>
             <div class="filter-container"><select id="dp-filter" onchange="applyUserFilter(this.value)"><option value="">Tutti i collaboratori</option></select></div>
         </div>
+        <div id="dm-all" class="dm-tabs"></div>
         <div class="grid-panel">
             <div id="disp-week" class="disp-week"></div>
             <div id="disp-extra" class="disp-extra"></div>
@@ -834,8 +841,9 @@
 
     <div id="disp-editor" class="hidden">
         <h3 id="dp-mine" class="hidden">La mia disponibilità</h3>
-        <div class="dp-sub">Tocca le caselle in cui puoi lavorare. Vale tutte le settimane e si salva da sola.</div>
-        <div class="grid-panel"><div id="disp-pattern"></div></div>
+        <div id="dm-mine" class="dm-tabs"></div>
+        <div class="dp-sub" id="dm-hint" style="text-align:center"></div>
+        <div class="grid-panel"><div id="disp-pattern"></div><div id="dm-actions" class="dm-actions"></div></div>
         <div class="grid-panel">
             <div class="grid-section-title alt"><span>Un giorno diverso?</span></div>
             <div class="disp-hint">Scegli la data e quando puoi. Se non scegli niente, quel giorno risulti assente.</div>
@@ -918,6 +926,17 @@
     let allDisp = [];
     let dispExSel = new Set();
     let dispError = false;
+    let meseMio = '', meseTutti = '';
+    const ESTATE_ANNO = new Date().getFullYear() + (new Date().getMonth() > 7 ? 1 : 0);
+    const ESTATE = [[`${ESTATE_ANNO}-06`, 'Giugno'], [`${ESTATE_ANNO}-07`, 'Luglio'], [`${ESTATE_ANNO}-08`, 'Agosto']];
+    const eEstivo = (ym) => ['06','07','08'].includes(ym.slice(5));
+    const tabsHtml = (cur, first, fn) => [['', first], ...ESTATE].map(([k,l]) => `<button type="button" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}" onclick="${fn}('${k}')">${l}</button>`).join('');
+    window.dispMese = (k) => { meseMio = k; renderDispEditor(); };
+    window.dispMeseTutti = (k) => { meseTutti = k; renderDispOverview(); };
+    // griglia che si sta modificando: settimana tipo oppure un mese estivo
+    const pattern = () => meseMio ? (myDisp.estate[meseMio] || {}) : myDisp.settimana;
+    window.dispCopia = () => { if (!myDisp) return; myDisp.estate[meseMio] = structuredClone(myDisp.settimana); saveDisp(); };
+    window.dispAssente = () => { if (!myDisp) return; myDisp.estate[meseMio] = {}; saveDisp(); };
     const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const sortF = (arr) => FASCE.map(f => f[0]).filter(k => arr.includes(k));
     const chip = (on, label, onclick) => `<button type="button" class="disp-chip ${on ? 'on' : ''}" aria-pressed="${on}" onclick="${onclick}">${label}</button>`;
@@ -928,7 +947,7 @@
             document.getElementById('disp-editor').classList.remove('hidden');
             onSnapshot(doc(db, "disponibilita", currentUser.email), (d) => {
                 const x = d.exists() ? d.data() : {};
-                myDisp = { settimana: x.settimana || {}, date: x.date || {}, nota: x.nota || '' };
+                myDisp = { settimana: x.settimana || {}, date: x.date || {}, nota: x.nota || '', estate: x.estate || {} };
                 dispError = false;
                 renderDispEditor();
             }, fail);
@@ -956,9 +975,11 @@
 
     window.dispToggle = (day, f) => {
         if (!myDisp) return;
-        const set = new Set(myDisp.settimana[day] || []);
+        const griglia = pattern();
+        const set = new Set(griglia[day] || []);
         set.has(f) ? set.delete(f) : set.add(f);
-        myDisp.settimana[day] = sortF([...set]);
+        griglia[day] = sortF([...set]);
+        if (meseMio) myDisp.estate[meseMio] = griglia;
         saveDisp();
     };
     window.dispToggleEx = (f) => { dispExSel.has(f) ? dispExSel.delete(f) : dispExSel.add(f); renderDispEditor(); };
@@ -986,7 +1007,12 @@
             box.innerHTML = `<div class="disp-hint">${dispError ? 'Impossibile caricare la disponibilità. Avvisa il direttore.' : 'Caricamento...'}</div>`;
             list.innerHTML = ''; return;
         }
-        box.innerHTML = `<div class="dp-grid"><span></span>${FASCE.map(f => `<small>${f[1]}</small>`).join('')}${GIORNI.map((g, i) => `<b>${g.slice(0,3)}</b>${FASCE.map(([k,l]) => { const on = (myDisp.settimana[i] || []).includes(k); return `<button type="button" class="dp-cell ${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${g} ${l}" onclick="dispToggle(${i},'${k}')">${on ? '✓' : ''}</button>`; }).join('')}`).join('')}</div>`;
+        box.innerHTML = `<div class="dp-grid"><span></span>${FASCE.map(f => `<small>${f[1]}</small>`).join('')}${GIORNI.map((g, i) => `<b>${g.slice(0,3)}</b>${FASCE.map(([k,l]) => { const on = (pattern()[i] || []).includes(k); return `<button type="button" class="dp-cell ${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${g} ${l}" onclick="dispToggle(${i},'${k}')">${on ? '✓' : ''}</button>`; }).join('')}`).join('')}</div>`;
+        document.getElementById('dm-mine').innerHTML = tabsHtml(meseMio, 'Settimana tipo', 'dispMese');
+        const nome = (ESTATE.find(m => m[0] === meseMio) || [])[1];
+        document.getElementById('dm-hint').innerText = !meseMio ? 'Tocca le caselle in cui puoi lavorare. Vale tutte le settimane, tranne giugno, luglio e agosto. Si salva da sola.'
+            : `${nome} ${ESTATE_ANNO}: ${myDisp.estate[meseMio] ? 'compilato.' : 'non ancora compilato.'} Tocca le caselle in cui puoi lavorare.`;
+        document.getElementById('dm-actions').innerHTML = meseMio ? `<button type="button" class="disp-add" onclick="dispCopia()">Copia la settimana tipo</button><button type="button" class="disp-add" onclick="dispAssente()">Non ci sono questo mese</button>` : '';
         const today = formatDate(new Date());
         const keys = Object.keys(myDisp.date).filter(k => k >= today).sort();
         list.innerHTML = keys.map(k => {
@@ -1008,23 +1034,26 @@
             .filter(p => !only || p.email.toLowerCase() === only)
             .map(p => ({ ...p, nome: names.get(p.email.toLowerCase()) || p.email }))
             .sort((a,b) => a.nome.localeCompare(b.nome));
+        document.getElementById('dm-all').innerHTML = tabsHtml(meseTutti, 'Per settimana', 'dispMeseTutti');
+        document.querySelector('#dp-manage .week-navigator').style.display = meseTutti ? 'none' : '';
         week.innerHTML = GIORNI.map((g, i) => {
             const d = new Date(currentWeekStart); d.setDate(d.getDate() + i);
             const key = formatDate(d);
             const bands = FASCE.map(([k,l]) => {
                 const who = people.map(p => {
-                    const ex = p.date ? p.date[key] : undefined;
-                    const av = ex !== undefined ? ex : ((p.settimana || {})[i] || []);
+                    const ex = !meseTutti && p.date ? p.date[key] : undefined;
+                    const ym = meseTutti || key.slice(0,7);
+                    const av = ex !== undefined ? ex : (((eEstivo(ym) ? (p.estate || {})[ym] : p.settimana) || {})[i] || []);
                     return av.includes(k) ? `<span class="disp-name ${ex !== undefined ? 'ex' : ''}">${esc(p.nome)}</span>` : '';
                 }).join('');
                 return `<div class="disp-band"><small>${l}</small>${who || '<span class="disp-none">–</span>'}</div>`;
             }).join('');
-            return `<div class="disp-day"><div class="disp-day-head">${g.slice(0,3)} <b>${d.getDate()}</b></div>${bands}</div>`;
+            return `<div class="disp-day"><div class="disp-day-head">${g.slice(0,3)} <b>${meseTutti ? '' : d.getDate()}</b></div>${bands}</div>`;
         }).join('');
-        const filled = new Set(allDisp.filter(p => Object.values(p.settimana || {}).some(a => a.length) || Object.keys(p.date || {}).length).map(p => p.email.toLowerCase()));
+        const filled = new Set(allDisp.filter(p => meseTutti ? !!(p.estate || {})[meseTutti] : (Object.values(p.settimana || {}).some(a => a.length) || Object.keys(p.date || {}).length)).map(p => p.email.toLowerCase()));
         const missing = rubrica.filter(r => r.email.toLowerCase() !== ADMIN_EMAIL && !filled.has(r.email.toLowerCase()) && (!only || r.email.toLowerCase() === only)).map(r => esc(r.nome));
         const notes = people.filter(p => p.nota).map(p => `<div><b>${esc(p.nome)}:</b> ${esc(p.nota)}</div>`).join('');
-        extra.innerHTML = `<div class="disp-hint">I nomi tratteggiati sono eccezioni per quella data.</div>${notes ? `<div class="disp-notes">${notes}</div>` : ''}${missing.length ? `<div class="disp-missing"><b>Non hanno ancora inserito la disponibilità:</b> ${missing.join(', ')}</div>` : ''}`;
+        extra.innerHTML = `<div class="disp-hint">I nomi tratteggiati sono eccezioni per quella data.</div>${notes ? `<div class="disp-notes">${notes}</div>` : ''}${missing.length ? `<div class="disp-missing"><b>Non hanno ancora inserito ${meseTutti ? (ESTATE.find(m => m[0] === meseTutti) || [])[1].toLowerCase() : 'la disponibilità'}:</b> ${missing.join(', ')}</div>` : ''}`;
     }
 
     function renderWeek() {
@@ -1060,7 +1089,6 @@
         currentUser = user;
         isAdmin = user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
         canManageShifts = isAdmin || user.email.toLowerCase() === SEGRETARIA_EMAIL.toLowerCase();
-        document.getElementById('dp-title').innerText = canManageShifts ? 'Disponibilità collaboratori' : 'La mia disponibilità';
         if (canManageShifts) {
             document.getElementById('dp-manage').classList.remove('hidden');
             await loadUsers();
