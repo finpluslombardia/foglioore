@@ -799,6 +799,16 @@
     [data-theme="dark"] .grid-panel .shift-card.is-mine { border-color: #0a84ff; background: rgba(10,132,255,0.24); }
     [data-theme="dark"] .grid-panel .shift-time-badge { background: none; border: none; color: color-mix(in srgb, var(--tint, #0a84ff) 55%, #fff); }
 </style>
+<style>
+    /* niente ombre né aloni su giorni e turni */
+    .grid-panel .day-column, .grid-panel .day-column:has(.day-date.today),
+    .grid-panel .shift-card, .grid-panel .shift-card:hover, .grid-panel .shift-card.is-mine,
+    [data-theme="dark"] .grid-panel .day-column, [data-theme="dark"] .grid-panel .shift-card { box-shadow: none !important; text-shadow: none; filter: none; }
+</style>
+<style>
+    .wk-row #top-actions { gap: 8px !important; margin: 0; }
+    .wk-row #top-actions button { margin: 0; white-space: nowrap; }
+</style>
 </head>
 <body>
 
@@ -1088,8 +1098,15 @@
         if (mq.matches) { bar.appendChild(a); a.classList.add('mob-actions'); }
         else { home.parentNode.appendChild(a); a.classList.remove('mob-actions'); }
     };
-    place();
-    (mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place));
+    // collaboratori da computer: calendario e lucchetto sulla riga dei filtri
+    const sistema = () => {
+        place();
+        const act = document.getElementById('top-actions'), riga = document.querySelector('.wk-row');
+        if (act && riga && !mq.matches && document.body.classList.contains('has-appnav')) riga.appendChild(act);
+    };
+    sistema();
+    (mq.addEventListener ? mq.addEventListener('change', sistema) : mq.addListener(sistema));
+    new MutationObserver(sistema).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 <script type="module">
