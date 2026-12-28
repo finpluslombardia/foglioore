@@ -860,8 +860,34 @@
     @media (max-width: 600px) { body.is-admin #mob-bottom-bar { display: none; } }
 </style>
 <style>
-    #mail-modal .modal-box, #add-shift-modal .modal-box { background: #fff !important; text-align: left; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-    [data-theme="dark"] #mail-modal .modal-box, [data-theme="dark"] #add-shift-modal .modal-box { background: #1c2230 !important; }
+    /* liquid glass: finestra trasparente con riflesso, velo leggero dietro per far passare i colori della pagina */
+    #mail-modal, #add-shift-modal { background: rgba(10,40,90,0.16); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    #mail-modal::before, #add-shift-modal::before { content: ""; position: absolute; inset: 0; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); pointer-events: none; }
+    #mail-modal .modal-box, #add-shift-modal .modal-box { position: relative; z-index: 1; }
+    #mail-modal .modal-box, #add-shift-modal .modal-box {
+        text-align: left; border-radius: 30px; border: 1px solid rgba(255,255,255,0.75) !important;
+        background: linear-gradient(150deg, rgba(255,255,255,0.68) 0%, rgba(214,235,255,0.50) 45%, rgba(190,222,255,0.58) 100%) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(200%) !important; backdrop-filter: blur(26px) saturate(200%) !important;
+        box-shadow: 0 24px 60px rgba(20,60,130,0.28), inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 -10px 30px rgba(120,180,255,0.18) !important; }
+    #add-shift-modal .chips button, #add-shift-modal .riga-label button, #add-shift-modal .day-toggle-btn:not(.selected),
+    #add-shift-modal input, #add-shift-modal select, #add-shift-modal .tab-group, #add-shift-modal .btn-secondary, #add-shift-modal .modal-close-x,
+    #mail-modal .modal-close-x, #mail-modal .mail-testo, #mail-modal #mail-lista, #mail-modal .btn-secondary, #mail-modal input[type="password"] {
+        background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.34)) !important;
+        border: 1px solid rgba(255,255,255,0.85) !important;
+        box-shadow: inset 0 1px 1px rgba(255,255,255,0.95), 0 3px 10px rgba(30,80,160,0.12) !important; }
+    #add-shift-modal .chips button.on, #add-shift-modal .day-toggle-btn.selected, #mail-modal .btn-primary, #add-shift-modal .btn-primary {
+        background: linear-gradient(180deg, rgba(64,156,255,0.96), rgba(0,112,240,0.90)) !important;
+        border: 1px solid rgba(255,255,255,0.55) !important; color: #fff !important;
+        box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.55), 0 6px 16px rgba(0,110,240,0.30) !important; }
+    #mail-modal #mail-lista { border-radius: 18px; padding: 6px; }
+    [data-theme="dark"] #mail-modal, [data-theme="dark"] #add-shift-modal { background: rgba(0,0,0,0.45); }
+    [data-theme="dark"] #mail-modal .modal-box, [data-theme="dark"] #add-shift-modal .modal-box {
+        border-color: rgba(255,255,255,0.16) !important;
+        background: linear-gradient(150deg, rgba(58,68,92,0.72), rgba(24,32,52,0.66)) !important;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.14) !important; }
+    [data-theme="dark"] :is(#add-shift-modal .chips button:not(.on), #add-shift-modal .riga-label button, #add-shift-modal .day-toggle-btn:not(.selected), #add-shift-modal input, #add-shift-modal select, #add-shift-modal .tab-group, #add-shift-modal .btn-secondary, #add-shift-modal .modal-close-x, #mail-modal .modal-close-x, #mail-modal .mail-testo, #mail-modal #mail-lista, #mail-modal .btn-secondary, #mail-modal input[type="password"]) {
+        background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.05)) !important;
+        border-color: rgba(255,255,255,0.14) !important; box-shadow: inset 0 1px 1px rgba(255,255,255,0.10) !important; }
     #add-shift-modal .modal-box { max-width: 520px !important; width: 94% !important; max-height: 92vh; overflow-y: auto; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 14px; }
     #add-shift-modal .chips button, #add-shift-modal .riga-label button { width: auto; height: auto; min-height: 0; margin: 0; padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(120,140,170,0.35); background: transparent; box-shadow: none; color: inherit; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
