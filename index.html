@@ -970,6 +970,11 @@
         .plan-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .plan-actions button { width: auto; padding: 7px 14px; font-size: 12px; margin: 0; }
     </style>
+<style>
+    .disp-cta { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0 0 18px; padding: 14px 18px; border-radius: 999px; font: inherit; font-weight: 700; color: var(--primary); cursor: pointer; border: 1px solid rgba(0,122,255,0.3); background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(0,122,255,0.1)); box-shadow: 0 4px 14px rgba(0,60,140,0.12), inset 0 1px 0 rgba(255,255,255,0.9); }
+    .disp-cta.hidden { display: none; }
+    [data-theme="dark"] .disp-cta { background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,122,255,0.14)); border-color: rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14); color: #64b5ff; }
+</style>
 </head>
 <body>
 
@@ -1004,6 +1009,8 @@
             <button id="logout-btn" class="btn-secondary hidden" style="width:auto; padding:8px 16px;">Esci</button>
         </div>
     </div>
+
+    <button id="disp-btn" class="disp-cta hidden" onclick="window.location.href='disponibilita.html'"><i class=ig-calendar></i> <span id="disp-btn-label">La mia disponibilità</span> <span aria-hidden="true">❯</span></button>
 
     <!-- TABS NAV (Visible only when logged in) -->
     <div id="tab-nav" class="tab-container hidden">
@@ -1722,6 +1729,7 @@
             noticeBtn.classList.add('hidden');
             // AGGIUNTO QUI: Nascondi il tasto calendario al login
             if(document.getElementById('week-btn')) document.getElementById('week-btn').classList.add('hidden');
+            document.getElementById('disp-btn').classList.add('hidden');
             
             document.getElementById('welcome-msg').innerText = "Login";
         } else {
@@ -1729,6 +1737,8 @@
             noticeBtn.classList.remove('hidden');
             // AGGIUNTO QUI: Mostra il tasto calendario dopo il login
             if(document.getElementById('week-btn')) document.getElementById('week-btn').classList.remove('hidden');
+            document.getElementById('disp-btn').classList.remove('hidden');
+            document.getElementById('disp-btn-label').innerText = currentUser && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() ? 'Disponibilità collaboratori' : 'La mia disponibilità';
         }
     };
 
