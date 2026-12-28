@@ -748,6 +748,18 @@
         .action-btn { width: 32px; height: 32px; }
     }
 </style>
+<style>
+    #app-nav { display: none; }
+    @media (max-width: 600px) {
+        body.has-appnav #app-nav { display: flex; gap: 4px; padding: 5px; margin: 0 0 14px; border-radius: 999px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.7); box-shadow: 0 4px 14px rgba(0,60,140,0.12), inset 0 1px 0 rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); }
+        #app-nav a { flex: 1; text-align: center; padding: 10px 4px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: var(--text-main, inherit); white-space: nowrap; }
+        #app-nav a.on { background: rgba(255,255,255,0.95); color: #007aff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        [data-theme="dark"] body.has-appnav #app-nav { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); box-shadow: none; }
+        [data-theme="dark"] #app-nav a.on { background: rgba(255,255,255,0.16); color: #64b5ff; }
+        body.has-appnav #week-btn, body.has-appnav #disp-btn, body.has-appnav .back-link { display: none !important; }
+        body.has-appnav #theme-btn:only-of-type { margin-left: auto; }
+    }
+</style>
 </head>
 <body>
 
@@ -933,6 +945,8 @@
 </div>
 
 <div class="container">
+    <nav id="app-nav" aria-label="Sezioni"><a href="index.html">Ore</a><a href="turni_settimanali.html" class="on" aria-current="page">Turni</a><a href="disponibilita.html">Disponibilità</a></nav>
+    <script>try { if (localStorage.getItem('appnav') === '1') document.body.classList.add('has-appnav'); } catch(e) {}</script>
     <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
         <a onclick="tryGoHome()" class="back-link">❮ Torna al Foglio Ore</a>
         <div id="top-actions" style="display:flex; gap:10px;">
@@ -1176,6 +1190,8 @@
             isAdmin = (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
             canManageShifts = isAdmin || (user.email.toLowerCase() === SEGRETARIA_EMAIL.toLowerCase());
             
+            { const _n = !isAdmin; document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
+
             // Show Download PDF button for everyone
             document.getElementById('btn-download-pdf').classList.remove('hidden');
             document.getElementById('btn-ics').classList.remove('hidden');
