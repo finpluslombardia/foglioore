@@ -2177,10 +2177,10 @@
                 if (!email.includes('@')) { if (s.userName) senzaMail.push(s.userName); return; }
                 const nome = nomi.get(email) || s.userName || email;
                 if (!persone.has(email)) persone.set(email, { email, nome, saluto: nome.trim().split(/\s+/).pop(), turni: [] });
-                const giorno = new Date(s.date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+                const giorno = new Date(s.date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
                 persone.get(email).turni.push({ giorno: giorno.charAt(0).toUpperCase() + giorno.slice(1), inizio: s.start, fine: s.end, mansione: s.role === 'Lezione individuale' ? 'Lezione privata' : s.role || '' });
             });
-        const g = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
+        const g = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
         const numero = getWeekNumber(currentWeekStart);
         persone.forEach(p => p.settimana = numero);
         const gg = d => d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -2260,10 +2260,10 @@
         document.getElementById('mail-stato').innerText = ovunque ? 'Chiave salvata: non te la chiederò più.' : 'Chiave salvata solo in questo browser: mancano le nuove regole Firebase.';
     };
     function testoMail(p, periodo) {
-        const righe = p.turni.map(t => `• ${t.giorno}: ${t.inizio} - ${t.fine}${t.mansione ? ' (' + t.mansione + ')' : ''}`).join('\n');
+        const righe = p.turni.map(t => `• ${t.giorno}: ${t.inizio} - ${t.fine}`).join('\n');
         return [
             `Ciao ${p.saluto},`,
-            `di seguito trovi i tuoi turni per la settimana ${p.settimana}, ${periodo}:`,
+            `di seguito trovi i tuoi turni da assistente bagnanti per la settimana ${p.settimana}, ${periodo}:`,
             righe,
             `${FRASE_MAIL} Ti chiediamo di controllarli con attenzione e di presentarti con puntualità.`,
             `SOSTITUZIONI\nOgni sostituzione deve essere comunicata ad Alessia Russo su WhatsApp, il prima possibile, indicando giorno, orario e nome di chi ti sostituisce.`,
