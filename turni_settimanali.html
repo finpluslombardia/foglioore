@@ -2314,8 +2314,8 @@
         const g = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
         const numero = getWeekNumber(currentWeekStart);
         persone.forEach(p => p.settimana = numero);
-        const gg = d => d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
-        return { numero, oggetto: `Turni - Settimana ${numero}, dal ${gg(giorni[0])} al ${gg(giorni[6])}`, periodo: `dal ${g(giorni[0])} al ${g(giorni[6])}`, destinatari: [...persone.values()].sort((a,b) => a.nome.localeCompare(b.nome)), senzaMail: [...new Set(senzaMail)] };
+        const gg = d => d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit' });
+        return { numero, oggetto: `Turni settimana ${numero}, ${gg(giorni[0])} - ${gg(giorni[6])}`, periodo: `dal ${g(giorni[0])} al ${g(giorni[6])}`, destinatari: [...persone.values()].sort((a,b) => a.nome.localeCompare(b.nome)), senzaMail: [...new Set(senzaMail)] };
     }
     const escM = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
     window.openMailModal = async () => {
@@ -2410,10 +2410,11 @@
             `Ciao ${p.saluto},`,
             `di seguito trovi ${ZONE_MAIL[p.zona].intro} per la settimana ${p.settimana}, ${periodo}:`,
             righe,
-            `${FRASE_MAIL} Ti chiediamo di controllarli con attenzione e di presentarti con puntualità.`,
+            // la segreteria è personale dipendente: niente disponibilità né "collaborazione"
+            p.zona === 1 ? 'Ti chiediamo di controllarli con attenzione e di rispettare gli orari indicati.' : `${FRASE_MAIL} Ti chiediamo di controllarli con attenzione e di presentarti con puntualità.`,
             `SOSTITUZIONI\nOgni sostituzione deve essere comunicata ad Alessia Russo su WhatsApp, il prima possibile, indicando giorno, orario e nome di chi ti sostituisce.`,
             `Il planning aggiornato è sempre disponibile qui:\nhttps://finpluslombardia.github.io/foglioore/turni_settimanali.html`,
-            `Grazie per la collaborazione e buon lavoro,\n${MAIL_MITTENTE.name}`
+            `${p.zona === 1 ? 'Grazie e buon lavoro' : 'Grazie per la collaborazione e buon lavoro'},\n${MAIL_MITTENTE.name}`
         ].join('\n\n');
     }
     // secondo passaggio: niente parte senza una conferma esplicita
