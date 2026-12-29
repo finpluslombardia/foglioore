@@ -1038,7 +1038,11 @@
     @media (max-width: 600px) { #mail-zone button { flex: 1; padding: 7px 2px 9px; font-size: .8rem; } }
 </style>
 <style>
-    .grid-panel .shift-card.assenza, .shift-card.assenza { border-style: dashed; border-left-style: solid; --tint: #0a84ff; }
+    .grid-panel .shift-card.assenza, .shift-card.assenza { border: 1px dashed #c3c7cf; border-left: 4px solid #b4b8c0; background: rgba(142,142,147,.12); box-shadow: none; }
+    .grid-panel .shift-card.assenza .shift-time-badge, .shift-card.assenza .shift-time-badge { color: #7c7c82; }
+    .shift-card.assenza .shift-content-row > :not(.shift-time-badge) { color: #6e6e73; }
+    [data-theme="dark"] .grid-panel .shift-card.assenza { border-color: rgba(255,255,255,.2); border-left-color: #6c6c70; background: rgba(142,142,147,.16); }
+    [data-theme="dark"] .grid-panel .shift-card.assenza .shift-time-badge, [data-theme="dark"] .shift-card.assenza .shift-content-row > :not(.shift-time-badge) { color: #aeaeb2; }
     .shift-card.assenza .shift-time-badge { text-transform: uppercase; letter-spacing: .03em; }
 </style>
 <style>
@@ -1603,7 +1607,7 @@
         const container = document.getElementById('daily-summary-content');
         container.innerHTML = "";
         const turni = [...allShiftsData, ...allPrivateShiftsData.map(s => ({ ...s, privata: true }))]
-            .filter(s => s.date === dateStr).sort((a,b) => a.start.localeCompare(b.start));
+            .filter(s => s.date === dateStr).sort((a,b) => !!a.assenza - !!b.assenza || a.start.localeCompare(b.start));
         document.getElementById('daily-summary-sub').innerText = turni.length === 1 ? '1 turno' : `${turni.length} turni`;
 
         if (!turni.length) container.innerHTML = '<p class="ds-vuoto">Nessun turno previsto.</p>';
@@ -1616,7 +1620,7 @@
                 const mio = currentUser && chi.email === currentUser.email;
                 const nota = s.privata ? 'Lezione privata' : n === 2 ? s.role : '';
                 container.insertAdjacentHTML('beforeend', `
-                    <div class="daily-summary-item${mio ? ' mio' : ''}" style="--tint:${s.privata ? '#007aff' : getRoleColor(s.role)}">
+                    <div class="daily-summary-item${mio ? ' mio' : ''}" style="--tint:${s.assenza ? '#b4b8c0' : s.privata ? '#007aff' : getRoleColor(s.role)}">
                         <span class="ds-time">${s.assenza ? s.assenza + (s.start !== s.end ? `<br>${s.start} - ${s.end}` : '') : `${s.start} - ${s.end}`}</span>
                         <span class="ds-user">${chi.nome}${s.sostituto ? `<small>al posto di ${s.userName}</small>` : ''}</span>
                         ${nota ? `<span class="ds-role">${nota}</span>` : ''}
@@ -1894,7 +1898,7 @@
         }
 
         card.innerHTML = `${actions}<div class="shift-content-row"><span class="shift-time-badge">${s.assenza ? s.assenza + (s.start !== s.end ? `<br>${s.start} - ${s.end}` : '') : `${s.start} - ${s.end}`}</span>${userHtml}</div>${roleHtml}`;
-        if (s.assenza) { card.classList.add('assenza'); card.style.setProperty('--tint', '#0a84ff'); card.style.borderLeftColor = '#0a84ff'; card.querySelector('.action-btn.sub')?.remove(); }
+        if (s.assenza) { card.classList.add('assenza'); card.style.setProperty('--tint', '#b4b8c0'); card.style.borderLeftColor = '#b4b8c0'; card.querySelector('.action-btn.sub')?.remove(); }
         return card;
     }
 
@@ -1928,7 +1932,7 @@
 
         const lezioni = allPrivateShiftsData.filter(s => (!activeUserFilter || s.email === activeUserFilter) && (!onlyMyShifts || s.email === currentUser?.email));
 
-        [...filteredShifts, ...lezioni.map(s => ({ ...s, privata: true }))].sort((a,b) => a.start.localeCompare(b.start)).forEach(s => {
+        [...filteredShifts, ...lezioni.map(s => ({ ...s, privata: true }))].sort((a,b) => !!a.assenza - !!b.assenza || a.start.localeCompare(b.start)).forEach(s => {
             let suffix = 'altri'; let showRole = true;
             if (!s.privata && s.role === 'Assistente bagnanti') { suffix = 'assistenti'; showRole = false; }
             else if (!s.privata && s.role === 'Segreteria') { suffix = 'segreteria'; showRole = false; }
@@ -2382,14 +2386,36 @@
                 if (!email.includes('@')) { if (s.userName) senzaMail.push(s.userName); return; }
                 const nome = nomi.get(email) || s.userName || email;
                 if (!persone.has(email)) persone.set(email, { email, nome, saluto: nome.trim().split(/\s+/).filter(x => !/^\d+$/.test(x)).pop() || nome, zona, turni: [] });
-                const giorno = new Date(s.date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-                persone.get(email).turni.push({ giorno: giorno.charAt(0).toUpperCase() + giorno.slice(1), inizio: s.start, fine: s.end, assenza: s.assenza || '', mansione: s.privata ? 'Lezione privata' : s.role || '' });
+                persone.get(email).turni.push({ data: s.date, inizio: s.start, fine: s.end, assenza: s.assenza || '', mansione: s.privata ? 'Lezione privata' : s.role || '' });
             });
         const g = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
         const numero = getWeekNumber(currentWeekStart);
         persone.forEach(p => p.settimana = numero);
         const gg = d => d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit' });
         return { numero, oggetto: `Turni settimana ${numero}, ${gg(giorni[0])} - ${gg(giorni[6])}`, periodo: `dal ${g(giorni[0])} al ${g(giorni[6])}`, destinatari: [...persone.values()].sort((a,b) => a.nome.localeCompare(b.nome)), senzaMail: [...new Set(senzaMail)] };
+    }
+    // ----- registro degli invii: un documento per settimana e zona in "riservato" -----
+    const idInvio = n => `invio_${formatDate(currentWeekStart)}_${n}`;
+    const firma = t => [t.data, t.inizio, t.fine, t.assenza, t.mansione].join('|');
+    const daFirma = f => { const [data, inizio, fine, assenza, mansione] = f.split('|'); return { data, inizio, fine, assenza, mansione }; };
+    function statoDi(p) {
+        if (!p.prima) return 'nuova';
+        return p.turni.map(firma).sort().join() === [...p.prima.turni].sort().join() ? 'inviata' : 'variata';
+    }
+    const quandoBreve = iso => new Date(iso).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    async function caricaInvii() {
+        const registro = {};
+        (await getDocs(query(collection(db, 'riservato')))).forEach(d => { if (d.id.startsWith('invio_')) registro[d.id] = d.data().persone || {}; });
+        mailZone.forEach((z, n) => {
+            const fatti = registro[idInvio(n)] || {};
+            z.destinatari.forEach(p => p.prima = fatti[p.email]);
+            // chi aveva ricevuto dei turni e ora non ne ha più deve comunque avere l'errata corrige
+            Object.entries(fatti).forEach(([email, f]) => {
+                if (!f.turni.length || z.destinatari.some(p => p.email === email)) return;
+                z.destinatari.push({ email, nome: f.nome, saluto: f.nome.trim().split(/\s+/).filter(x => !/^\d+$/.test(x)).pop() || f.nome, zona: n, settimana: z.numero, turni: [], prima: f });
+            });
+            z.destinatari.sort((a,b) => a.nome.localeCompare(b.nome));
+        });
     }
     const escM = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
     window.openMailModal = async () => {
@@ -2419,6 +2445,10 @@
             document.getElementById('mail-lista').innerHTML = '<p>Non riesco a leggere i turni. Chiudi e riprova.</p>';
             return;
         }
+        let registroLetto = true;
+        try { await caricaInvii(); } catch (e) { console.error(e); registroLetto = false; }
+        // già spuntati solo quelli a cui manca la mail o a cui sono cambiati i turni
+        mailZone.forEach(z => { z.scelti = new Set(z.destinatari.filter(p => statoDi(p) !== 'inviata').map(p => p.email)); z.aperto = z.destinatari[0]?.email || null; if (!registroLetto) z.stato = 'Non riesco a leggere il registro degli invii: controlla in Brevo prima di spedire.'; });
         await caricaChiave();
         mostraChiave(!chiaveBrevo());
         document.getElementById('mail-periodo').innerText = `Settimana ${mailZone[0].numero}, ${mailZone[0].periodo}`;
@@ -2430,11 +2460,14 @@
         if (mailPronta) mailPronta.aperto = mailAperto;
         mailZona = n; mailPronta = mailZone[n]; mailScelti = mailPronta.scelti; mailAperto = mailPronta.aperto;
         document.getElementById('mail-zone').innerHTML = ZONE_MAIL.map((z, i) =>
-            `<button type="button" role="tab" aria-selected="${i === n}" class="${i === n ? 'active' : ''}" onclick="mailZonaMostra(${i})">${z.nome}<small>${mailZone[i].destinatari.length}</small></button>`).join('');
+            `<button type="button" role="tab" aria-selected="${i === n}" class="${i === n ? 'active' : ''}" onclick="mailZonaMostra(${i})">${z.nome}${mailZone[i].destinatari.some(p => statoDi(p) === 'variata') ? ' <i style="font-style:normal;color:#ff9500" title="Turni variati">●</i>' : mailZone[i].destinatari.length && mailZone[i].destinatari.every(p => statoDi(p) === 'inviata') ? ' <i style="font-style:normal;color:#34c759" title="Inviate">✓</i>' : ''}<small>${mailZone[i].destinatari.length}</small></button>`).join('');
         document.getElementById('mail-corpo').appendChild(document.getElementById('mail-anteprima'));
         const num = mailPronta.destinatari.length;
-        document.getElementById('mail-lista').innerHTML = (num ? mailPronta.destinatari.map((p, i) =>
-            `<div class="mail-riga" data-i="${i}"><input type="checkbox" ${mailScelti.has(p.email) ? 'checked' : ''} aria-label="Invia a ${escM(p.nome)}" onchange="mailScegli(${i}, this.checked)"><button type="button" onclick="mailMostra(${i})"><b>${escM(p.nome)}</b><span>${p.turni.length} ${p.turni.length === 1 ? 'turno' : 'turni'}</span></button></div>`).join('')
+        const spedite = mailPronta.destinatari.filter(p => p.prima), variati = mailPronta.destinatari.filter(p => statoDi(p) === 'variata').length;
+        const riepilogo = spedite.length ? `<p><b>Mail già inviata il ${quandoBreve(spedite.map(p => p.prima.quando).sort().pop())}</b> (${spedite.length} ${spedite.length === 1 ? 'persona' : 'persone'}).${variati ? ` <b style="color:#ff9500">Turni variati per ${variati}: parte l'errata corrige.</b>` : ''}</p>` : '';
+        const nota = p => { const s = statoDi(p); return s === 'nuova' ? '' : s === 'variata' ? '<br><small style="color:#ff9500">Turni variati</small>' : `<br><small style="color:#34c759">${p.prima.errata ? 'Errata inviata' : 'Inviata'} ${quandoBreve(p.prima.quando)}</small>`; };
+        document.getElementById('mail-lista').innerHTML = riepilogo + (num ? mailPronta.destinatari.map((p, i) =>
+            `<div class="mail-riga" data-i="${i}"><input type="checkbox" ${mailScelti.has(p.email) ? 'checked' : ''} aria-label="Invia a ${escM(p.nome)}" onchange="mailScegli(${i}, this.checked)"><button type="button" onclick="mailMostra(${i})"><b>${escM(p.nome)}${nota(p)}</b><span>${p.turni.length} ${p.turni.length === 1 ? 'turno' : 'turni'}</span></button></div>`).join('')
             : `<p>Nessun turno ${ZONE_MAIL[n].vuoto} in questa settimana.</p>`)
             + (mailPronta.senzaMail.length ? `<p><b>Senza email, non riceveranno nulla:</b> ${mailPronta.senzaMail.map(escM).join(', ')}</p>` : '');
         mailAnteprima();
@@ -2444,7 +2477,7 @@
     function mailAnteprima() {
         const box = document.getElementById('mail-anteprima');
         const p = mailPronta && mailPronta.destinatari.find(x => x.email === mailAperto);
-        box.innerHTML = p ? `<small>A: ${escM(p.email)}<br>Oggetto: ${escM(mailPronta.oggetto)}</small>${escM(testoMail(p, mailPronta.periodo))}` : '';
+        box.innerHTML = p ? `<small>A: ${escM(p.email)}<br>Oggetto: ${escM(oggettoDi(p))}</small>${escM(testoMail(p, mailPronta.periodo))}` : '';
         document.querySelectorAll('.mail-riga').forEach(r => r.classList.toggle('on', !!p && mailPronta.destinatari[r.dataset.i].email === p.email));
         // da telefono l'anteprima sta sotto il nome toccato, da computer nella colonna a destra
         const riga = document.querySelector('.mail-riga.on');
@@ -2462,11 +2495,12 @@
     function mailAggiorna(cambioZona) {
         const n = mailScelti.size, btn = document.getElementById('mail-invia');
         document.getElementById('mail-conta').textContent = `${n} di ${mailPronta.destinatari.length} destinatari`;
-        // tornando su una zona già spedita resta scritto "Inviate", per non mandare doppioni
-        if (!cambioZona) { mailPronta.inviata = false; mailPronta.stato = ''; }
+        if (!cambioZona) mailPronta.stato = '';
         document.getElementById('mail-stato').innerText = mailPronta.stato;
-        btn.disabled = !n || mailPronta.inviata;
-        btn.innerText = mailPronta.inviata ? 'Inviate' : n ? `Invia ${n} mail` : mailPronta.destinatari.length ? 'Scegli almeno un destinatario' : 'Nessuna mail da inviare';
+        const scelte = mailPronta.destinatari.filter(p => mailScelti.has(p.email)), tutte = mailPronta.destinatari;
+        btn.disabled = !n;
+        btn.innerText = n ? (scelte.every(p => statoDi(p) === 'variata') ? `Invia ${n} errata corrige` : `Invia ${n} mail`)
+            : !tutte.length ? 'Nessuna mail da inviare' : tutte.every(p => statoDi(p) === 'inviata') ? 'Inviate' : 'Scegli almeno un destinatario';
         mostraConferma(false);
     }
     window.mostraChiave = (si) => { document.getElementById('mail-chiave-box').style.display = si ? '' : 'none'; };
@@ -2478,15 +2512,32 @@
         mostraChiave(false);
         document.getElementById('mail-stato').innerText = ovunque ? 'Chiave salvata: non te la chiederò più.' : 'Chiave salvata solo in questo browser: mancano le nuove regole Firebase.';
     };
+    const oggettoDi = p => (statoDi(p) === 'variata' ? 'Errata corrige - ' : '') + mailPronta.oggetto;
+    function rigaTurno(t, zona) {
+        const g = new Date(t.data + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const orario = t.assenza ? t.assenza + (t.inizio !== t.fine ? ` ${t.inizio}-${t.fine}` : '') : `${t.inizio}-${t.fine}`;
+        return `${g.charAt(0).toUpperCase() + g.slice(1)} | ${orario}${zona === 2 && t.mansione !== 'Istruttore' ? ' - ' + t.mansione : ''}`;
+    }
     function testoMail(p, periodo) {
-        const righe = p.turni.map(t => `• ${t.giorno} | ${t.assenza ? t.assenza + (t.inizio !== t.fine ? ' ' + t.inizio + ' - ' + t.fine : '') : t.inizio + ' - ' + t.fine}${p.zona === 2 && t.mansione !== 'Istruttore' ? ' - ' + t.mansione : ''}`).join('\n');
+        const righe = p.turni.map(t => '• ' + rigaTurno(t, p.zona)).join('\n');
+        const variata = statoDi(p) === 'variata';
+        let apertura = `di seguito trovi ${ZONE_MAIL[p.zona].intro} per la settimana ${p.settimana}, ${periodo}.`, variazioni = '';
+        if (variata) {
+            const ora = p.turni.map(firma), prima = p.prima.turni;
+            apertura = `ERRATA CORRIGE: ci sono variazioni rispetto alla mail del ${new Date(p.prima.quando).toLocaleDateString('it-IT')}. ` + (p.turni.length
+                ? `Di seguito trovi ${ZONE_MAIL[p.zona].intro} aggiornati per la settimana ${p.settimana}, ${periodo}.`
+                : `Per la settimana ${p.settimana}, ${periodo}, non hai più turni in programma.`);
+            variazioni = 'VARIAZIONI\n' + [...ora.filter(f => !prima.includes(f)).map(f => 'Aggiunto: ' + rigaTurno(daFirma(f), p.zona)),
+                ...prima.filter(f => !ora.includes(f)).map(f => 'Annullato: ' + rigaTurno(daFirma(f), p.zona))].join('\n');
+        }
         return [
             `Ciao ${p.saluto},`,
-            `di seguito trovi ${ZONE_MAIL[p.zona].intro} per la settimana ${p.settimana}, ${periodo}:`,
+            apertura,
             righe,
+            variazioni,
             // la segreteria è personale dipendente: niente disponibilità né "collaborazione"
-            p.zona === 1 ? 'Ti chiediamo di controllarli con attenzione e di rispettare gli orari indicati.' : `${FRASE_MAIL} Ti chiediamo di controllarli con attenzione e di presentarti con puntualità.`,
-            p.zona === 1 ? '' : `SOSTITUZIONI\nOgni sostituzione deve essere comunicata ad Alessia Russo su WhatsApp, il prima possibile, indicando giorno, orario e nome di chi ti sostituisce.`,
+            !p.turni.length ? '' : p.zona === 1 ? 'Ti chiediamo di controllarli con attenzione e di rispettare gli orari indicati.' : `${FRASE_MAIL} Ti chiediamo di controllarli con attenzione e di presentarti con puntualità.`,
+            p.zona === 1 || !p.turni.length ? '' : `SOSTITUZIONI\nOgni sostituzione deve essere comunicata ad Alessia Russo su WhatsApp, il prima possibile, indicando giorno, orario e nome di chi ti sostituisce.`,
             `Il planning aggiornato è sempre disponibile qui:\nhttps://finpluslombardia.github.io/foglioore/turni_settimanali.html`,
             `${p.zona === 1 ? 'Grazie e buon lavoro' : 'Grazie per la collaborazione e buon lavoro'},\n${MAIL_MITTENTE.name}`
         ].filter(Boolean).join('\n\n');
@@ -2497,7 +2548,7 @@
         if (!document.getElementById('mail-chiave').value.trim() && !chiaveBrevo()) { mostraChiave(true); stato.innerText = 'Incolla prima la chiave Brevo.'; return; }
         stato.innerText = '';
         const n = mailScelti.size;
-        document.getElementById('mail-domanda').innerText = `Stai per inviare ${n} mail (${ZONE_MAIL[mailZona].nome}) con i turni ${mailPronta.periodo}. Confermi?`;
+        document.getElementById('mail-domanda').innerText = `Stai per inviare ${n} mail (${ZONE_MAIL[mailZona].nome}) con i turni ${mailPronta.periodo}${mailPronta.destinatari.some(p => mailScelti.has(p.email) && statoDi(p) === 'variata') ? ', con errata corrige per chi ha turni variati' : ''}. Confermi?`;
         mostraConferma(true);
     };
     window.mostraConferma = (si) => {
@@ -2515,34 +2566,37 @@
         btn.disabled = true;
         mailInCorso = true;
         const zona = mailPronta;
-        let inviate = 0;
+        let inviate = 0, nonRegistrate = 0;
         const fallite = [];
         try {
         for (const [i, p] of destinatari.entries()) {
             stato.innerText = `Invio ${i + 1} di ${destinatari.length}, non chiudere la pagina...`;
             try {
+                const errata = statoDi(p) === 'variata';
                 const r = await fetch('https://api.brevo.com/v3/smtp/email', {
                     method: 'POST',
                     headers: { accept: 'application/json', 'content-type': 'application/json', 'api-key': chiave },
-                    body: JSON.stringify({ sender: MAIL_MITTENTE, replyTo: { email: MAIL_MITTENTE.email }, to: [{ email: p.email, name: p.nome }], subject: mailPronta.oggetto, textContent: testoMail(p, periodo) })
+                    body: JSON.stringify({ sender: MAIL_MITTENTE, replyTo: { email: MAIL_MITTENTE.email }, to: [{ email: p.email, name: p.nome }], subject: oggettoDi(p), textContent: testoMail(p, periodo) })
                 });
                 if (r.status === 401 || r.status === 403) {
                     let m = ''; try { m = (await r.json()).message || ''; } catch(e) {}
                     stato.innerText = `Brevo ha rifiutato la richiesta. ${m} Controlla la chiave e, in Brevo, "Sicurezza → Indirizzi IP autorizzati". Inviate ${inviate}.`;
                     document.getElementById('mail-chiave').value = '';
-                    zona.inviata = inviate > 0; zona.stato = stato.innerText;
-                    mostraChiave(true); btn.disabled = inviate > 0; return;
+                    zona.stato = stato.innerText;
+                    mostraChiave(true); return;
                 }
                 if (!r.ok) { fallite.push(p.nome); continue; }
                 inviate++;
+                p.prima = { nome: p.nome, turni: p.turni.map(firma), quando: new Date().toISOString(), errata };
+                zona.scelti.delete(p.email);
+                try { await setDoc(doc(db, 'riservato', idInvio(mailZona)), { persone: { [p.email]: p.prima } }, { merge: true }); }
+                catch (e) { console.error(e); nonRegistrate++; }
                 if (inviate === 1 && nuova) await conservaChiave(nuova);
             } catch (e) { console.error(e); fallite.push(p.nome); }
         }
-        stato.innerText = `Inviate ${inviate} mail.` + (fallite.length ? ` Non riuscite (controlla in Brevo prima di riprovare): ${fallite.join(', ')}.` : '');
-        zona.inviata = inviate > 0; zona.stato = stato.innerText;
-        btn.innerText = inviate ? 'Inviate' : `Invia ${destinatari.length} mail`;
-        btn.disabled = inviate > 0;
-        } finally { mailInCorso = false; }
+        zona.stato = `Inviate ${inviate} mail.` + (fallite.length ? ` Non riuscite (controlla in Brevo prima di riprovare): ${fallite.join(', ')}.` : '')
+            + (nonRegistrate ? ` Attenzione: ${nonRegistrate} invii non sono stati registrati (regole Firebase).` : '');
+        } finally { mailInCorso = false; mailZonaMostra(mailZona); }
     };
 
     window.savePlannedShift = async (keepOpen = false) => {
