@@ -2164,7 +2164,7 @@
         try {
             const e = currentUser.email, list = [], seen = new Set();
             const add = (data, tag) => {
-                if(!data.date || !data.start || !data.end) return;
+                if(data.assenza || !data.date || !data.start || !data.end) return;
                 const k = `${data.date}|${data.role}|${data.start}|${data.end}`;
                 if(seen.has(k)) return; seen.add(k);
                 list.push({ data: data.date, mansione: data.role, oraInizio: data.start, oraFine: data.end, tag });
@@ -3559,7 +3559,7 @@
             const snap1 = await getDocs(q1);
             snap1.forEach(d => {
                 const data = d.data();
-                if (data.sostituto && data.sostituto.email) return;
+                if (data.assenza || (data.sostituto && data.sostituto.email)) return;
                 turniProgrammatiDetail.push({
                     id: d.id, email: data.email, data: data.date,
                     mansione: data.role, oraInizio: data.start, oraFine: data.end,
@@ -3573,6 +3573,7 @@
             const snap2 = await getDocs(q2);
             snap2.forEach(d => {
                 const data = d.data();
+                if (data.assenza) return;
                 turniProgrammatiDetail.push({
                     id: d.id, email: data.email, data: data.date,
                     mansione: data.role, oraInizio: data.start, oraFine: data.end,
@@ -3587,6 +3588,7 @@
             const snap3 = await getDocs(q3);
             snap3.forEach(d => {
                 const data = d.data();
+                if (data.assenza) return;
                 turniProgrammatiDetail.push({
                     id: d.id, email: data.email, data: data.date,
                     mansione: data.role, oraInizio: data.start, oraFine: data.end,
