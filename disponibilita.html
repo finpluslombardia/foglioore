@@ -864,6 +864,19 @@
         #dp-manage .disp-week:not(.mese) .disp-band small { display: block; width: 90px; }
     }
 </style>
+<style>
+    /* menu principale, stile Stat CF */
+    body.has-appnav #app-nav { width: max-content; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; margin: 0 auto 22px; box-shadow: 0 4px 16px rgba(0,60,140,0.08), inset 0 1px 0 rgba(255,255,255,0.8); }
+    #app-nav a { flex: none; padding: 11px 24px; font-size: 0.95rem; font-weight: 500; }
+    #app-nav a.on { font-weight: 600; }
+    #app-nav a.nav-adm-l { display: none; }
+    body.nav-adm #app-nav a.nav-adm-l { display: block; }
+    @media (max-width: 700px) {
+        body.has-appnav #app-nav { width: 100%; }
+        #app-nav a { flex: 1; padding: 10px 4px; font-size: 0.85rem; }
+        body.has-appnav.nav-adm #app-nav { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 24px; }
+    }
+</style>
 </head>
 <body>
 <div id="toast">Notifica</div>
@@ -873,8 +886,8 @@
         <button type="button" class="af-btn af-theme" aria-label="Modalità chiara o scura" onclick="toggleTheme()"><i class="ig-moon af-l"></i><i class="ig-sun af-d"></i></button>
         <button type="button" class="af-btn" onclick="appLogout()">Esci</button>
     </div>
-    <nav id="app-nav" aria-label="Sezioni"><a href="index.html">Ore</a><a href="turni_settimanali.html">Turni</a><a href="disponibilita.html" class="on" aria-current="page">Disponibilità</a></nav>
-    <script>try { if (localStorage.getItem('appnav') === '1') document.body.classList.add('has-appnav'); } catch(e) {}</script>
+    <nav id="app-nav" aria-label="Sezioni"><a href="index.html">Ore</a><a href="turni_settimanali.html">Turni</a><a href="disponibilita.html" class="on" aria-current="page">Disponibilità</a><a class="nav-adm-l" href="index.html#stat">Statistiche</a><a class="nav-adm-l" href="index.html#anag">Anagrafiche</a><a class="nav-adm-l" href="index.html#export">Esporta</a></nav>
+    <script>try { if (localStorage.getItem('appnav') === '1') document.body.classList.add('has-appnav'); if (localStorage.getItem('appadmin') === '1') document.body.classList.add('nav-adm'); } catch(e) {}</script>
     <div class="dp-top" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
         <a onclick="location.href='index.html'" class="back-link">❮ Torna al Foglio Ore</a>
         <button id="theme-btn" class="btn-secondary" onclick="toggleTheme()" style="padding:5px 10px; width:auto;"><i class=ig-moon></i></button>
@@ -1256,6 +1269,7 @@
             if (!isAdmin) document.getElementById('dp-mine').classList.remove('hidden');
         }
         { const _n = true; document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
+            { const _a = user.email.toLowerCase() === 'a.chiodini01@gmail.com'; document.body.classList.toggle('nav-adm', _a); try { localStorage.setItem('appadmin', _a ? '1' : '0'); } catch(e) {} }
         document.getElementById('disp-loader').classList.add('hidden');
         loadDisponibilita();
     });
