@@ -938,7 +938,7 @@
     @media (max-width: 600px) { #box-menu button, [data-theme="dark"] #box-menu button { flex: 1 1 auto; min-width: 0; padding: 8px 2px 9px; font-size: 0.78rem; white-space: nowrap; } }
 </style>
 </head>
-<body>
+<body class="in-attesa">
 
 <div id="toast">Notifica</div>
 
@@ -1209,6 +1209,7 @@
         </div>
     </div>
 
+    <style>body.in-attesa #view-mode-categories, body.in-attesa #view-mode-unified { display: none !important; } body:not(.in-attesa) #loader { display: none; }</style>
     <div id="loader" style="text-align:center; padding:20px; color:var(--text-muted)">Caricamento turni...</div>
 
     <div id="view-mode-categories">
@@ -1547,7 +1548,6 @@
                 gridEl.appendChild(col);
             }
         });
-        document.getElementById('loader').style.display = "none";
         renderNotesFromData(); 
     }
 
@@ -1791,7 +1791,8 @@
             allShiftsData.sort((a,b) => a.start.localeCompare(b.start));
             renderShiftsFromData();
             updateWeeklySummary();
-        }, (error) => { console.error(error); if(error.code === 'permission-denied') alert("Errore Permessi."); });
+            document.body.classList.remove('in-attesa'); // i box compaiono solo quando il sottomenu è già pronto
+        }, (error) => { console.error(error); document.body.classList.remove('in-attesa'); if(error.code === 'permission-denied') alert("Errore Permessi."); });
     }
 
     function renderShiftsFromData() {
