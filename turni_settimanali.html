@@ -859,17 +859,17 @@
 </style>
 <style>
     /* liquid glass: finestra trasparente con riflesso, velo leggero dietro per far passare i colori della pagina */
-    #mail-modal, #add-shift-modal { background: rgba(10,40,90,0.16); -webkit-backdrop-filter: none; backdrop-filter: none; }
-    #mail-modal::before, #add-shift-modal::before { content: ""; position: absolute; inset: 0; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); pointer-events: none; }
-    #mail-modal .modal-box, #add-shift-modal .modal-box { position: relative; z-index: 1; }
-    #mail-modal .modal-box, #add-shift-modal .modal-box {
+    #mail-modal, #add-shift-modal, #daily-summary-modal { background: rgba(10,40,90,0.16); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    #mail-modal::before, #add-shift-modal::before, #daily-summary-modal::before { content: ""; position: absolute; inset: 0; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); pointer-events: none; }
+    #mail-modal .modal-box, #add-shift-modal .modal-box, #daily-summary-modal .modal-box { position: relative; z-index: 1; }
+    #mail-modal .modal-box, #add-shift-modal .modal-box, #daily-summary-modal .modal-box {
         text-align: left; border-radius: 30px; border: 1px solid rgba(255,255,255,0.75) !important;
         background: linear-gradient(150deg, rgba(255,255,255,0.68) 0%, rgba(214,235,255,0.50) 45%, rgba(190,222,255,0.58) 100%) !important;
         -webkit-backdrop-filter: blur(26px) saturate(200%) !important; backdrop-filter: blur(26px) saturate(200%) !important;
         box-shadow: 0 24px 60px rgba(20,60,130,0.28), inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 -10px 30px rgba(120,180,255,0.18) !important; }
     #add-shift-modal .chips button, #add-shift-modal .riga-label button, #add-shift-modal .day-toggle-btn:not(.selected),
     #add-shift-modal input, #add-shift-modal select, #add-shift-modal .tab-group, #add-shift-modal .btn-secondary, #add-shift-modal .modal-close-x,
-    #mail-modal .modal-close-x, #mail-modal .mail-testo, #mail-modal #mail-lista, #mail-modal .btn-secondary, #mail-modal input[type="password"] {
+    #mail-modal .modal-close-x, #daily-summary-modal .modal-close-x, #mail-modal .mail-testo, #mail-modal #mail-lista, #mail-modal .btn-secondary, #mail-modal input[type="password"] {
         background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.34)) !important;
         border: 1px solid rgba(255,255,255,0.85) !important;
         box-shadow: inset 0 1px 1px rgba(255,255,255,0.95), 0 3px 10px rgba(30,80,160,0.12) !important; }
@@ -878,12 +878,12 @@
         border: 1px solid rgba(255,255,255,0.55) !important; color: #fff !important;
         box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.55), 0 6px 16px rgba(0,110,240,0.30) !important; }
     #mail-modal #mail-lista { border-radius: 18px; padding: 6px; }
-    [data-theme="dark"] #mail-modal, [data-theme="dark"] #add-shift-modal { background: rgba(0,0,0,0.45); }
-    [data-theme="dark"] #mail-modal .modal-box, [data-theme="dark"] #add-shift-modal .modal-box {
+    [data-theme="dark"] #mail-modal, [data-theme="dark"] #add-shift-modal, [data-theme="dark"] #daily-summary-modal { background: rgba(0,0,0,0.45); }
+    [data-theme="dark"] #mail-modal .modal-box, [data-theme="dark"] #add-shift-modal .modal-box, [data-theme="dark"] #daily-summary-modal .modal-box {
         border-color: rgba(255,255,255,0.16) !important;
         background: linear-gradient(150deg, rgba(58,68,92,0.72), rgba(24,32,52,0.66)) !important;
         box-shadow: 0 24px 60px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.14) !important; }
-    [data-theme="dark"] :is(#add-shift-modal .chips button:not(.on), #add-shift-modal .riga-label button, #add-shift-modal .day-toggle-btn:not(.selected), #add-shift-modal input, #add-shift-modal select, #add-shift-modal .tab-group, #add-shift-modal .btn-secondary, #add-shift-modal .modal-close-x, #mail-modal .modal-close-x, #mail-modal .mail-testo, #mail-modal #mail-lista, #mail-modal .btn-secondary, #mail-modal input[type="password"]) {
+    [data-theme="dark"] :is(#add-shift-modal .chips button:not(.on), #add-shift-modal .riga-label button, #add-shift-modal .day-toggle-btn:not(.selected), #add-shift-modal input, #add-shift-modal select, #add-shift-modal .tab-group, #add-shift-modal .btn-secondary, #add-shift-modal .modal-close-x, #mail-modal .modal-close-x, #daily-summary-modal .modal-close-x, #mail-modal .mail-testo, #mail-modal #mail-lista, #mail-modal .btn-secondary, #mail-modal input[type="password"]) {
         background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.05)) !important;
         border-color: rgba(255,255,255,0.14) !important; box-shadow: inset 0 1px 1px rgba(255,255,255,0.10) !important; }
     #add-shift-modal .modal-box { max-width: 520px !important; width: 94% !important; max-height: 92vh; overflow-y: auto; }
@@ -997,6 +997,44 @@
         .tb .lg-t { display: none; }
         .tb .miei { text-transform: capitalize; }
     }
+</style>
+<style>
+    /* finestra Oggi / Domani */
+    #daily-summary-modal .modal-box { max-width: 480px !important; width: 94% !important; max-height: 86vh; display: flex; flex-direction: column; overflow: hidden; text-align: left; border-radius: 28px; padding: 22px 20px; }
+    #daily-summary-title { text-transform: none; letter-spacing: 0; margin: 0; padding-right: 40px; font-size: 1.2rem; color: var(--text-main); }
+    #daily-summary-sub { margin: 2px 0 6px; font-size: .82rem; color: var(--text-muted); }
+    #daily-summary-content { overflow-y: auto; min-height: 0; }
+    .ds-sez { display: flex; align-items: center; gap: 8px; margin: 14px 2px 6px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+    .ds-sez::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tint); }
+    .daily-summary-item, .daily-summary-item:last-child { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; padding: 9px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.75); border-left: 4px solid var(--tint); background: rgba(255,255,255,.55); }
+    .daily-summary-item.mio { border: 2px solid #007aff; border-left: 4px solid var(--tint); background: rgba(0,122,255,.12); }
+    .ds-time { flex: none; min-width: 92px; font-size: .82rem; font-weight: 700; color: color-mix(in srgb, var(--tint) 75%, #000); font-variant-numeric: tabular-nums; }
+    .ds-user { flex: 1; min-width: 0; font-size: .92rem; font-weight: 600; color: var(--text-main); }
+    .ds-user small { display: block; font-size: .72rem; font-weight: 500; color: var(--text-muted); }
+    .ds-role { flex: none; margin: 0; font-size: .66rem; font-weight: 700; text-transform: uppercase; color: var(--tint); }
+    .ds-vuoto { margin: 14px 0; text-align: center; color: var(--text-muted); }
+    [data-theme="dark"] .daily-summary-item { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); border-left-color: var(--tint); }
+    [data-theme="dark"] .daily-summary-item.mio { background: rgba(10,132,255,.24); border-color: #0a84ff; border-left-color: var(--tint); }
+    [data-theme="dark"] .ds-time { color: color-mix(in srgb, var(--tint) 55%, #fff); }
+    /* riepilogo ore: un elenco per sezione, righe tutte uguali */
+    #weekly-summary-grid.summary-grid { display: block; margin-bottom: 0; }
+    .sum-sez + .sum-sez { margin-top: 18px; }
+    .sum-testa { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+    .sum-testa::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tint); }
+    .sum-testa b { margin-left: auto; font-size: .8rem; letter-spacing: 0; text-transform: none; color: var(--text-main); }
+    .sum-righe { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+    #weekly-summary-grid .summary-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 999px; min-width: 0; }
+    #weekly-summary-grid .sum-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86rem; }
+    #weekly-summary-grid .sum-hours { flex: none; font-size: .9rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    @media (max-width: 600px) { .sum-righe { grid-template-columns: 1fr; } }
+</style>
+<style>
+    /* finestra Invia: le tre zone */
+    #mail-zone { display: flex; gap: 4px; margin: 0 0 10px; border-bottom: 1px solid rgba(120,140,170,0.25); }
+    #mail-zone button, [data-theme="dark"] #mail-zone button { flex: 0 0 auto; width: auto; height: auto; min-height: 0; margin: 0; padding: 7px 14px 9px; border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; transform: none; font: inherit; font-size: .9rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+    #mail-zone button.active, [data-theme="dark"] #mail-zone button.active { color: var(--primary); border-bottom-color: var(--primary); }
+    #mail-zone small { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: rgba(120,140,170,.18); font-size: .7rem; line-height: 18px; text-align: center; }
+    @media (max-width: 600px) { #mail-zone button { flex: 1; padding: 7px 2px 9px; font-size: .8rem; } }
 </style>
 </head>
 <body class="in-attesa">
@@ -1131,8 +1169,9 @@
 <div id="daily-summary-modal" class="modal-overlay">
     <div class="modal-box" style="max-width:500px;">
         <button class="modal-close-x" onclick="closeModal('daily-summary-modal')">×</button>
-        <h3 style="margin-bottom:15px; color:var(--primary)" id="daily-summary-title">Riepilogo</h3>
-        <div id="daily-summary-content" style="max-height:400px; overflow-y:auto;"></div>
+        <h3 id="daily-summary-title">Riepilogo</h3>
+        <div id="daily-summary-sub"></div>
+        <div id="daily-summary-content"></div>
     </div>
 </div>
 
@@ -1157,6 +1196,7 @@
         <button class="modal-close-x" onclick="closeModal('mail-modal')">×</button>
         <h3>Invia i turni per mail</h3>
         <p id="mail-periodo"></p>
+        <div id="mail-zone" role="tablist"></div>
         <div id="mail-barra"><span id="mail-conta"></span><span><button type="button" onclick="mailTutti(true)">Tutti</button><button type="button" onclick="mailTutti(false)">Nessuno</button></span></div>
         <div id="mail-corpo">
             <div id="mail-lista"></div>
@@ -1521,48 +1561,36 @@
         openDailySummary(tomorrow);
     };
 
+    const SEZIONI = [['Assistenti Bagnanti', 'var(--dot-assistente)'], ['Segreteria', 'var(--dot-segreteria)'], ['Istruttori', 'var(--dot-istruttore)']];
+    const sezioneDi = (ruolo) => ruolo === 'Assistente bagnanti' ? 0 : ruolo === 'Segreteria' ? 1 : 2;
+
     window.openDailySummary = (dateObj) => {
         const dateStr = formatDate(dateObj);
-        document.getElementById('daily-summary-title').innerText = `Turni del ${dateObj.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long'})}`;
+        const titolo = dateObj.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long'});
+        document.getElementById('daily-summary-title').innerText = titolo.charAt(0).toUpperCase() + titolo.slice(1);
         const container = document.getElementById('daily-summary-content');
         container.innerHTML = "";
-        const dailyShifts = allShiftsData.filter(s => s.date === dateStr);
-        dailyShifts.sort((a,b) => a.start.localeCompare(b.start));
+        const turni = [...allShiftsData, ...allPrivateShiftsData.map(s => ({ ...s, privata: true }))]
+            .filter(s => s.date === dateStr).sort((a,b) => a.start.localeCompare(b.start));
+        document.getElementById('daily-summary-sub').innerText = turni.length === 1 ? '1 turno' : `${turni.length} turni`;
 
-        if (dailyShifts.length === 0) {
-            container.innerHTML = "<p style='color:#999; text-align:center;'>Nessun turno previsto.</p>";
-        } else {
-            dailyShifts.forEach(s => {
-                const style = getRoleColor(s.role);
-                const user = s.sostituto ? `<span style='text-decoration:line-through; color:#999'>${s.userName}</span> <span style='color:#ff9500; font-weight:700'><i class=ig-refresh></i> ${s.sostituto.nome}</span>` : s.userName;
-                
-                // HIGHLIGHT LOGIC FOR DAILY SUMMARY
-                let isMe = false;
-                if (currentUser) {
-                    if (s.sostituto && s.sostituto.email === currentUser.email) isMe = true;
-                    else if (!s.sostituto && s.email === currentUser.email) isMe = true;
-                }
-
-                const item = document.createElement('div');
-                item.className = 'daily-summary-item';
-                
-                if (isMe) {
-                   item.style.backgroundColor = "rgba(0, 122, 255, 0.1)"; // Azzurro chiaro
-                   item.style.borderLeft = "4px solid var(--primary)";
-                   item.style.padding = "8px"; 
-                   item.style.marginBottom = "2px";
-                   item.style.borderBottom = "none";
-                   item.style.borderRadius = "0 4px 4px 0";
-                }
-
-                item.innerHTML = `
-                    <div class="ds-time">${s.start} - ${s.end}</div>
-                    <div class="ds-user">${user}</div>
-                    <div class="ds-role" style="color:${style}">${s.role}</div>
-                `;
-                container.appendChild(item);
+        if (!turni.length) container.innerHTML = '<p class="ds-vuoto">Nessun turno previsto.</p>';
+        SEZIONI.forEach(([nome, colore], n) => {
+            const gruppo = turni.filter(s => (s.privata ? 2 : sezioneDi(s.role)) === n);
+            if (!gruppo.length) return;
+            container.insertAdjacentHTML('beforeend', `<div class="ds-sez" style="--tint:${colore}">${nome}</div>`);
+            gruppo.forEach(s => {
+                const chi = s.sostituto ? s.sostituto : { nome: s.userName || s.email, email: s.email };
+                const mio = currentUser && chi.email === currentUser.email;
+                const nota = s.privata ? 'Lezione privata' : n === 2 ? s.role : '';
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="daily-summary-item${mio ? ' mio' : ''}" style="--tint:${s.privata ? '#007aff' : getRoleColor(s.role)}">
+                        <span class="ds-time">${s.start} - ${s.end}</span>
+                        <span class="ds-user">${chi.nome}${s.sostituto ? `<small>al posto di ${s.userName}</small>` : ''}</span>
+                        ${nota ? `<span class="ds-role">${nota}</span>` : ''}
+                    </div>`);
             });
-        }
+        });
         document.getElementById('daily-summary-modal').style.display = 'flex';
     };
 
@@ -1945,32 +1973,29 @@
 
                 // Logica Filtro: chi gestisce i turni vede tutto. Collaboratore vede solo se stesso.
                 if (canManageShifts || (currentUser && (email === currentUser.email))) {
-                    if (!totals[name]) totals[name] = { hours: 0, role: role };
-                    totals[name].hours += duration;
+                    const chiave = sezioneDi(role) + '|' + name;
+                    if (!totals[chiave]) totals[chiave] = { hours: 0, name, sez: sezioneDi(role) };
+                    totals[chiave].hours += duration;
                 }
             }
         });
 
-        // Converti in array e ordina per nome
-        const sortedTotals = Object.entries(totals).sort((a,b) => a[0].localeCompare(b[0]));
+        const righe = Object.values(totals).sort((a,b) => a.name.localeCompare(b.name));
 
-        if (sortedTotals.length === 0) {
-            container.innerHTML = "<p style='color:#999; grid-column:1/-1; text-align:center;'>Nessun turno questa settimana.</p>";
+        if (righe.length === 0) {
+            container.innerHTML = '<p class="ds-vuoto">Nessun turno questa settimana.</p>';
             return;
         }
 
-        sortedTotals.forEach(([name, data]) => {
-            const card = document.createElement('div');
-            card.className = 'summary-card';
-            // Usa toFixed(2) per decimali precisi (es. 1.25)
-            card.innerHTML = `
-                <div>
-                    <div class="sum-name">${name}</div>
-                    <span class="sum-role">${data.role}</span>
-                </div>
-                <div class="sum-hours">${itDec(data.hours, 2)} h</div>
-            `;
-            container.appendChild(card);
+        SEZIONI.forEach(([nome, colore], n) => {
+            const gruppo = righe.filter(x => x.sez === n);
+            if (!gruppo.length) return;
+            const totale = gruppo.reduce((t, x) => t + x.hours, 0);
+            container.insertAdjacentHTML('beforeend', `
+                <div class="sum-sez" style="--tint:${colore}">
+                    <div class="sum-testa"><span>${nome}</span><b>${itDec(totale, 2)} h</b></div>
+                    <div class="sum-righe">${gruppo.map(x => `<div class="summary-card"><span class="sum-name" title="${x.name}">${x.name}</span><span class="sum-hours">${itDec(x.hours, 2)} h</span></div>`).join('')}</div>
+                </div>`);
         });
     }
 
@@ -2260,14 +2285,21 @@
             else if (chiaveBrevo()) await conservaChiave(chiaveBrevo());
         } catch (e) { console.error(e); }
     }
-    let mailPronta = null;
-    function preparaMail(turni) {
+    let mailPronta = null, mailZone = [], mailZona = 0, mailInCorso = false;
+    // tre zone come nella vista turni: ognuna ha i suoi destinatari e la sua mail
+    const ZONE_MAIL = [
+        { nome: 'Ass. Bag.', intro: 'i tuoi turni da assistente bagnanti', vuoto: 'di assistenti bagnanti' },
+        { nome: 'Segreteria', intro: 'i tuoi turni di segreteria', vuoto: 'di segreteria' },
+        { nome: 'Istruttori', intro: 'i tuoi turni da istruttore', vuoto: 'di istruttori' }
+    ];
+    function preparaMail(turni, zona) {
         const giorni = [...Array(7)].map((_, i) => { const d = new Date(currentWeekStart); d.setDate(d.getDate() + i); return d; });
         const chiavi = giorni.map(formatDate);
         const nomi = new Map(rubrica.map(r => [String(r.email).toLowerCase(), r.nome]));
         const persone = new Map(), senzaMail = [];
-        // la mail riguarda solo gli assistenti bagnanti: istruttori, segreteria e lezioni private restano fuori
-        const tutti = turni.filter(s => String(s.role || '').trim().toLowerCase() === 'assistente bagnanti')
+        // le lezioni private (arrivano già segnate "Lezione individuale") stanno con gli istruttori
+        const zonaDi = s => { const r = String(s.role || '').trim().toLowerCase(); return s.privata ? 2 : r === 'assistente bagnanti' ? 0 : r === 'segreteria' ? 1 : 2; };
+        const tutti = turni.filter(s => zonaDi(s) === zona)
             .map(s => s.sostituto ? { ...s, userName: s.sostituto.nome, email: s.sostituto.email } : s);
         tutti.filter(s => chiavi.includes(s.date))
             .sort((a,b) => (a.date + a.start).localeCompare(b.date + b.start))
@@ -2275,9 +2307,9 @@
                 const email = String(s.email || '').trim().toLowerCase();
                 if (!email.includes('@')) { if (s.userName) senzaMail.push(s.userName); return; }
                 const nome = nomi.get(email) || s.userName || email;
-                if (!persone.has(email)) persone.set(email, { email, nome, saluto: nome.trim().split(/\s+/).pop(), turni: [] });
+                if (!persone.has(email)) persone.set(email, { email, nome, saluto: nome.trim().split(/\s+/).filter(x => !/^\d+$/.test(x)).pop() || nome, zona, turni: [] });
                 const giorno = new Date(s.date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-                persone.get(email).turni.push({ giorno: giorno.charAt(0).toUpperCase() + giorno.slice(1), inizio: s.start, fine: s.end, mansione: s.role === 'Lezione individuale' ? 'Lezione privata' : s.role || '' });
+                persone.get(email).turni.push({ giorno: giorno.charAt(0).toUpperCase() + giorno.slice(1), inizio: s.start, fine: s.end, mansione: s.privata ? 'Lezione privata' : s.role || '' });
             });
         const g = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
         const numero = getWeekNumber(currentWeekStart);
@@ -2288,13 +2320,15 @@
     const escM = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
     window.openMailModal = async () => {
         if (!canManageShifts) return;
+        if (mailInCorso) { document.getElementById('mail-modal').style.display = 'flex'; return; }
         // i turni si rileggono dal database ogni volta: la finestra non dipende da cosa ha già caricato la pagina
         document.getElementById('mail-periodo').innerText = '';
         document.getElementById('mail-corpo').appendChild(document.getElementById('mail-anteprima'));
         document.getElementById('mail-lista').innerHTML = '<p>Carico i turni...</p>';
         document.getElementById('mail-anteprima').innerHTML = '';
         document.getElementById('mail-conta').textContent = '';
-        mailPronta = null;
+        mailPronta = null; mailZone = []; mailZona = 0;
+        document.getElementById('mail-zone').innerHTML = '';
         document.getElementById('mail-stato').innerText = '';
         document.getElementById('mail-chiave').value = '';
         mostraChiave(false);
@@ -2303,7 +2337,9 @@
         document.getElementById('mail-modal').style.display = 'flex';
         const leggi = async (nome) => { const out = []; (await getDocs(query(collection(db, nome)))).forEach(d => out.push({ id: d.id, ...d.data() })); return out; };
         try {
-            mailPronta = preparaMail(await leggi('programmazione_turni'));
+            const turni = await leggi('programmazione_turni');
+            const lezioni = (await leggi('turni_privati')).map(s => ({ ...s, privata: true, sostituto: null }));
+            mailZone = ZONE_MAIL.map((z, n) => { const m = preparaMail([...turni, ...lezioni], n); m.scelti = new Set(m.destinatari.map(p => p.email)); m.aperto = m.destinatari[0]?.email || null; m.stato = ''; m.inviata = false; return m; });
         } catch (e) {
             console.error(e);
             document.getElementById('mail-lista').innerHTML = '<p>Non riesco a leggere i turni. Chiudi e riprova.</p>';
@@ -2311,16 +2347,24 @@
         }
         await caricaChiave();
         mostraChiave(!chiaveBrevo());
-        const n = mailPronta.destinatari.length;
-        document.getElementById('mail-periodo').innerText = `Settimana ${mailPronta.numero}, ${mailPronta.periodo}`;
-        mailScelti = new Set(mailPronta.destinatari.map(p => p.email));
-        mailAperto = n ? mailPronta.destinatari[0].email : null;
-        document.getElementById('mail-lista').innerHTML = (n ? mailPronta.destinatari.map((p, i) =>
-            `<div class="mail-riga" data-i="${i}"><input type="checkbox" checked aria-label="Invia a ${escM(p.nome)}" onchange="mailScegli(${i}, this.checked)"><button type="button" onclick="mailMostra(${i})"><b>${escM(p.nome)}</b><span>${p.turni.length} ${p.turni.length === 1 ? 'turno' : 'turni'}</span></button></div>`).join('')
-            : '<p>Nessun turno di assistenti bagnanti in questa settimana.</p>')
+        document.getElementById('mail-periodo').innerText = `Settimana ${mailZone[0].numero}, ${mailZone[0].periodo}`;
+        // si apre sulla prima zona che ha turni
+        mailZonaMostra(Math.max(0, mailZone.findIndex(z => z.destinatari.length)));
+    };
+    window.mailZonaMostra = (n) => {
+        if (mailInCorso || !mailZone.length) return;
+        if (mailPronta) mailPronta.aperto = mailAperto;
+        mailZona = n; mailPronta = mailZone[n]; mailScelti = mailPronta.scelti; mailAperto = mailPronta.aperto;
+        document.getElementById('mail-zone').innerHTML = ZONE_MAIL.map((z, i) =>
+            `<button type="button" role="tab" aria-selected="${i === n}" class="${i === n ? 'active' : ''}" onclick="mailZonaMostra(${i})">${z.nome}<small>${mailZone[i].destinatari.length}</small></button>`).join('');
+        document.getElementById('mail-corpo').appendChild(document.getElementById('mail-anteprima'));
+        const num = mailPronta.destinatari.length;
+        document.getElementById('mail-lista').innerHTML = (num ? mailPronta.destinatari.map((p, i) =>
+            `<div class="mail-riga" data-i="${i}"><input type="checkbox" ${mailScelti.has(p.email) ? 'checked' : ''} aria-label="Invia a ${escM(p.nome)}" onchange="mailScegli(${i}, this.checked)"><button type="button" onclick="mailMostra(${i})"><b>${escM(p.nome)}</b><span>${p.turni.length} ${p.turni.length === 1 ? 'turno' : 'turni'}</span></button></div>`).join('')
+            : `<p>Nessun turno ${ZONE_MAIL[n].vuoto} in questa settimana.</p>`)
             + (mailPronta.senzaMail.length ? `<p><b>Senza email, non riceveranno nulla:</b> ${mailPronta.senzaMail.map(escM).join(', ')}</p>` : '');
         mailAnteprima();
-        mailAggiorna();
+        mailAggiorna(true);
     };
     let mailScelti = new Set(), mailAperto = null;
     function mailAnteprima() {
@@ -2337,16 +2381,18 @@
     window.mailScegli = (i, si) => { const e = mailPronta.destinatari[i].email; si ? mailScelti.add(e) : mailScelti.delete(e); mailAggiorna(); };
     window.mailTutti = (si) => {
         if (!mailPronta) return;
-        mailScelti = new Set(si ? mailPronta.destinatari.map(p => p.email) : []);
+        mailScelti.clear(); if (si) mailPronta.destinatari.forEach(p => mailScelti.add(p.email));
         document.querySelectorAll('.mail-riga input').forEach(c => c.checked = si);
         mailAggiorna();
     };
-    function mailAggiorna() {
+    function mailAggiorna(cambioZona) {
         const n = mailScelti.size, btn = document.getElementById('mail-invia');
         document.getElementById('mail-conta').textContent = `${n} di ${mailPronta.destinatari.length} destinatari`;
-        document.getElementById('mail-stato').innerText = '';
-        btn.disabled = !n;
-        btn.innerText = n ? `Invia ${n} mail` : 'Scegli almeno un destinatario';
+        // tornando su una zona già spedita resta scritto "Inviate", per non mandare doppioni
+        if (!cambioZona) { mailPronta.inviata = false; mailPronta.stato = ''; }
+        document.getElementById('mail-stato').innerText = mailPronta.stato;
+        btn.disabled = !n || mailPronta.inviata;
+        btn.innerText = mailPronta.inviata ? 'Inviate' : n ? `Invia ${n} mail` : mailPronta.destinatari.length ? 'Scegli almeno un destinatario' : 'Nessuna mail da inviare';
         mostraConferma(false);
     }
     window.mostraChiave = (si) => { document.getElementById('mail-chiave-box').style.display = si ? '' : 'none'; };
@@ -2359,10 +2405,10 @@
         document.getElementById('mail-stato').innerText = ovunque ? 'Chiave salvata: non te la chiederò più.' : 'Chiave salvata solo in questo browser: mancano le nuove regole Firebase.';
     };
     function testoMail(p, periodo) {
-        const righe = p.turni.map(t => `• ${t.giorno}: ${t.inizio} - ${t.fine}`).join('\n');
+        const righe = p.turni.map(t => `• ${t.giorno}: ${t.inizio} - ${t.fine}${p.zona === 2 && t.mansione !== 'Istruttore' ? ' - ' + t.mansione : ''}`).join('\n');
         return [
             `Ciao ${p.saluto},`,
-            `di seguito trovi i tuoi turni da assistente bagnanti per la settimana ${p.settimana}, ${periodo}:`,
+            `di seguito trovi ${ZONE_MAIL[p.zona].intro} per la settimana ${p.settimana}, ${periodo}:`,
             righe,
             `${FRASE_MAIL} Ti chiediamo di controllarli con attenzione e di presentarti con puntualità.`,
             `SOSTITUZIONI\nOgni sostituzione deve essere comunicata ad Alessia Russo su WhatsApp, il prima possibile, indicando giorno, orario e nome di chi ti sostituisce.`,
@@ -2376,7 +2422,7 @@
         if (!document.getElementById('mail-chiave').value.trim() && !chiaveBrevo()) { mostraChiave(true); stato.innerText = 'Incolla prima la chiave Brevo.'; return; }
         stato.innerText = '';
         const n = mailScelti.size;
-        document.getElementById('mail-domanda').innerText = `Stai per inviare ${n} mail con i turni ${mailPronta.periodo}. Confermi?`;
+        document.getElementById('mail-domanda').innerText = `Stai per inviare ${n} mail (${ZONE_MAIL[mailZona].nome}) con i turni ${mailPronta.periodo}. Confermi?`;
         mostraConferma(true);
     };
     window.mostraConferma = (si) => {
@@ -2392,8 +2438,11 @@
         const { periodo } = mailPronta;
         const destinatari = mailPronta.destinatari.filter(p => mailScelti.has(p.email));
         btn.disabled = true;
+        mailInCorso = true;
+        const zona = mailPronta;
         let inviate = 0;
         const fallite = [];
+        try {
         for (const [i, p] of destinatari.entries()) {
             stato.innerText = `Invio ${i + 1} di ${destinatari.length}, non chiudere la pagina...`;
             try {
@@ -2406,6 +2455,7 @@
                     let m = ''; try { m = (await r.json()).message || ''; } catch(e) {}
                     stato.innerText = `Brevo ha rifiutato la richiesta. ${m} Controlla la chiave e, in Brevo, "Sicurezza → Indirizzi IP autorizzati". Inviate ${inviate}.`;
                     document.getElementById('mail-chiave').value = '';
+                    zona.inviata = inviate > 0; zona.stato = stato.innerText;
                     mostraChiave(true); btn.disabled = inviate > 0; return;
                 }
                 if (!r.ok) { fallite.push(p.nome); continue; }
@@ -2414,8 +2464,10 @@
             } catch (e) { console.error(e); fallite.push(p.nome); }
         }
         stato.innerText = `Inviate ${inviate} mail.` + (fallite.length ? ` Non riuscite (controlla in Brevo prima di riprovare): ${fallite.join(', ')}.` : '');
+        zona.inviata = inviate > 0; zona.stato = stato.innerText;
         btn.innerText = inviate ? 'Inviate' : `Invia ${destinatari.length} mail`;
         btn.disabled = inviate > 0;
+        } finally { mailInCorso = false; }
     };
 
     window.savePlannedShift = async (keepOpen = false) => {
