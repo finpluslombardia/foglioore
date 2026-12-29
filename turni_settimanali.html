@@ -552,8 +552,7 @@
             .week-grid { gap: 12px; }
         }
 
-        /* vista: niente Segreteria, niente domenica negli Istruttori & Altri */
-        .grid-section-title.seg, #grid-segreteria { display: none !important; }
+        /* vista: niente domenica negli Istruttori */
         #grid-altri .day-column:nth-child(7) { display: none; }
         @media (min-width: 901px) { #grid-altri { grid-template-columns: repeat(6, 1fr); } }
 
@@ -638,7 +637,7 @@
     @media (max-width: 600px) { .view-switcher button { padding: 7px 0; } .filter-container select { max-width: none; } }
 </style>
 <style>
-    /* liquid glass per le sezioni dei turni (Assistenti, Istruttori & Altri, ...) */
+    /* liquid glass per le sezioni dei turni (Assistenti, Istruttori, ...) */
     .grid-panel {
         margin: 22px 0; padding: 16px 16px 14px; border-radius: 28px; position: relative;
         background: linear-gradient(160deg, rgba(255,255,255,0.42), rgba(255,255,255,0.14));
@@ -650,7 +649,6 @@
         background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
         border-color: rgba(255,255,255,0.14); box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
     }
-    .grid-panel.seg-panel { display: none !important; }
     .grid-panel .grid-section-title { margin: 0 0 14px; padding: 4px 4px 4px 12px; border-left-width: 5px; border-radius: 3px; }
     .grid-panel .week-grid { margin-bottom: 0; }
     .grid-panel .btn-dup-cat {
@@ -931,6 +929,14 @@
         #mail-modal .mail-testo { margin: 4px 0 8px; overflow: visible; }
     }
 </style>
+<style>
+    #box-menu { display: flex; justify-content: center; gap: 2px; margin: 18px 0 0; border-bottom: 1px solid rgba(120,140,170,0.25); }
+    #box-menu button, [data-theme="dark"] #box-menu button { width: auto; height: auto; min-height: 0; margin: 0; padding: 8px 14px 10px; border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; transform: none; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+    #box-menu button:hover { color: var(--text-main); }
+    #box-menu button.active, [data-theme="dark"] #box-menu button.active { color: var(--primary); border-bottom-color: var(--primary); }
+    #view-mode-categories .box-chiuso { display: none !important; }
+    @media (max-width: 600px) { #box-menu button, [data-theme="dark"] #box-menu button { flex: 1 1 auto; min-width: 0; padding: 8px 2px 9px; font-size: 0.78rem; white-space: nowrap; } }
+</style>
 </head>
 <body>
 
@@ -1206,11 +1212,12 @@
     <div id="loader" style="text-align:center; padding:20px; color:var(--text-muted)">Caricamento turni...</div>
 
     <div id="view-mode-categories">
+        <div id="box-menu" role="tablist"></div>
         <div class="grid-panel"><div class="grid-section-title ass"><span><i class=ig-swim></i> Assistenti Bagnanti</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('assistenti')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('assistenti')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
         <div id="grid-assistenti" class="week-grid"></div></div>
-        <div class="grid-panel seg-panel"><div class="grid-section-title seg"><span><i class=ig-briefcase></i> Segreteria</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('segreteria')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('segreteria')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
+        <div class="grid-panel"><div class="grid-section-title seg"><span><i class=ig-briefcase></i> Segreteria</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('segreteria')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('segreteria')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
         <div id="grid-segreteria" class="week-grid"></div></div>
-        <div class="grid-panel"><div class="grid-section-title alt"><span><i class=ig-dumbbell></i> Istruttori & Altri</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('altri')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('altri')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
+        <div class="grid-panel"><div class="grid-section-title alt"><span><i class=ig-dumbbell></i> Istruttori</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('altri')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('altri')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
         <div id="grid-altri" class="week-grid"></div></div>
         <div id="private-grid-section" class="hidden">
             <div class="grid-panel"><div class="grid-section-title priv"><span><i class=ig-lock></i> Lezioni private (solo Admin/Segreteria)</span></div>
@@ -1814,6 +1821,42 @@
             const colUnified = document.getElementById(colIdUnified);
             if (colUnified) colUnified.appendChild(createCard(s, true));
         });
+        ordinaBox();
+    }
+
+    // Sottomenu: si vede un box alla volta. Le voci sono ordinate in base ai turni di chi guarda
+    // (più ore = prima) e si apre la prima, finché non se ne sceglie un'altra.
+    const NOMI_BOX = { assistenti: 'Ass. Bag.', segreteria: 'Segreteria', altri: 'Istruttori', privati: 'Lezioni private' };
+    let boxScelto = null;
+    function ordinaBox() {
+        const da = formatDate(currentWeekStart), fineSett = new Date(currentWeekStart);
+        fineSett.setDate(fineSett.getDate() + 6);
+        const a = formatDate(fineSett), io = String(currentUser?.email || '').toLowerCase();
+        const ore = { assistenti: 0, segreteria: 0, altri: 0 };
+        allShiftsData.forEach(s => {
+            if (s.date < da || s.date > a) return;
+            if (String((s.sostituto ? s.sostituto.email : s.email) || '').toLowerCase() !== io) return;
+            const [h1, m1] = s.start.split(':').map(Number), [h2, m2] = s.end.split(':').map(Number);
+            const durata = (h2 * 60 + m2 - h1 * 60 - m1 + 1440) % 1440;
+            ore[s.role === 'Assistente bagnanti' ? 'assistenti' : s.role === 'Segreteria' ? 'segreteria' : 'altri'] += durata;
+        });
+        const voci = Object.keys(ore).sort((x, y) => ore[y] - ore[x]);
+        const privati = document.getElementById('private-grid-section');
+        if (!privati.classList.contains('hidden')) voci.push('privati');
+        const attivo = voci.includes(boxScelto) ? boxScelto : voci[0];
+        const menu = document.getElementById('box-menu');
+        menu.innerHTML = '';
+        voci.forEach(k => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === attivo);
+            b.className = k === attivo ? 'active' : ''; b.textContent = NOMI_BOX[k];
+            b.onclick = () => { boxScelto = k; ordinaBox(); };
+            menu.appendChild(b);
+        });
+        Object.keys(NOMI_BOX).forEach(k => {
+            const g = document.getElementById('grid-' + k);
+            if (g) (k === 'privati' ? privati : g.closest('.grid-panel')).classList.toggle('box-chiuso', k !== attivo);
+        });
     }
 
     // --- RIEPILOGO ORE AGGIORNATO (Admin e Collaboratori) ---
@@ -2405,7 +2448,7 @@
 
     window.openDupModal = (category) => {
         currentDupCategory = category;
-        const catName = category === 'assistenti' ? "Assistenti Bagnanti" : category === 'segreteria' ? "Segreteria" : "Istruttori & Altri";
+        const catName = category === 'assistenti' ? "Assistenti Bagnanti" : category === 'segreteria' ? "Segreteria" : "Istruttori";
         document.getElementById('dup-cat-name').innerText = catName;
         const nextMonday = new Date(currentWeekStart);
         nextMonday.setDate(nextMonday.getDate() + 7);
@@ -2459,7 +2502,7 @@
     // quei turni fanno parte di una serie duplicata (stesso seriesId su più settimane), chiede se
     // eliminare anche le occorrenze nelle settimane successive della stessa serie.
     window.deleteWeekCategory = async (category) => {
-        const catName = category === 'assistenti' ? "Assistenti Bagnanti" : category === 'segreteria' ? "Segreteria" : "Istruttori & Altri";
+        const catName = category === 'assistenti' ? "Assistenti Bagnanti" : category === 'segreteria' ? "Segreteria" : "Istruttori";
         const weekStartStr = formatDate(currentWeekStart);
         const weekEnd = new Date(currentWeekStart);
         weekEnd.setDate(weekEnd.getDate() + 6);
