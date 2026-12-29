@@ -938,16 +938,64 @@
     @media (max-width: 600px) { #box-menu button, [data-theme="dark"] #box-menu button { flex: 1 1 auto; min-width: 0; padding: 8px 2px 9px; font-size: 0.78rem; white-space: nowrap; } }
 </style>
 <style>
-    /* menu principale, stile Stat CF */
-    body.has-appnav #app-nav { width: max-content; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; margin: 0 auto 22px; box-shadow: 0 4px 16px rgba(0,60,140,0.08), inset 0 1px 0 rgba(255,255,255,0.8); }
-    #app-nav a { flex: none; padding: 11px 24px; font-size: 0.95rem; font-weight: 500; }
-    #app-nav a.on { font-weight: 600; }
-    #app-nav a.nav-adm-l { display: none; }
-    body.nav-adm #app-nav a.nav-adm-l { display: block; }
+    /* menu principale: stessi valori del menu di Stat CF (.seg) */
+    body.has-appnav #app-nav { width: fit-content; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 4px; margin: 0 auto 22px; background: rgba(255,255,255,.30); border: 1px solid rgba(255,255,255,.65); border-radius: 999px; -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 6px 22px rgba(60,80,140,.06); }
+    body #app-nav a { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 38px; padding: 0 18px; border-radius: 999px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: .9rem; font-weight: 500; color: #1e293b; white-space: nowrap; }
+    body #app-nav a.on { color: #1d4ed8; background: rgba(255,255,255,.92); box-shadow: 0 2px 10px rgba(60,80,140,.14), inset 0 1px 0 #fff; }
+    body #app-nav a:not(.on):hover { background: transparent; color: #1f2937; }
+    [data-theme="dark"] body.has-appnav #app-nav { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); box-shadow: none; }
+    [data-theme="dark"] body #app-nav a { color: #e5e7eb; }
+    [data-theme="dark"] body #app-nav a.on { color: #64b5ff; background: rgba(255,255,255,.16); box-shadow: none; }
+    body #app-nav a.nav-adm-l { display: none; }
+    body.nav-adm #app-nav a.nav-adm-l { display: inline-flex; }
     @media (max-width: 700px) {
         body.has-appnav #app-nav { width: 100%; }
-        #app-nav a { flex: 1; padding: 10px 4px; font-size: 0.85rem; }
-        body.has-appnav.nav-adm #app-nav { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 24px; }
+        body #app-nav a { flex: 1; padding: 0 4px; font-size: .85rem; }
+        body.has-appnav.nav-adm #app-nav { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 23px; }
+    }
+</style>
+<style>
+    /* barra Turni compatta sul telefono */
+    @media (max-width: 600px) {
+        .tb, [data-theme="dark"] .tb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; padding: 0; margin: 0 0 6px; background: none; border: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+        .tb .tb-row.week-navigator, [data-theme="dark"] .tb .tb-row.week-navigator, .tb .tb-bottom, .tb .controls-row, .tb .filter-container { display: contents; }
+        .tb .nav-arrows { order: 1; width: 100%; }
+        .tb .nav-arrows button { width: 34px; height: 34px; min-width: 34px; padding: 0; font-size: .9rem; }
+        .tb .nav-tools { order: 2; width: auto; flex: 0 0 auto; gap: 6px; }
+        .tb .nav-tools button { flex: none; width: auto; height: 34px; margin: 0; padding: 0 10px; font-size: .78rem; }
+        .tb .view-switcher { order: 3; flex: 1 1 auto; width: auto; height: 34px; margin: 0; padding: 2px; box-sizing: border-box; }
+        .tb .view-switcher button { flex: 1; width: auto; height: 28px; margin: 0; padding: 0 6px; font-size: .78rem; }
+        .tb .checkbox-filter:not(.hidden) { order: 4; flex: 0 0 auto; width: auto; height: 34px; margin: 0; padding: 0 9px; box-sizing: border-box; gap: 5px; font-size: .78rem; }
+        .tb .checkbox-filter input { width: 16px; height: 16px; margin: 0; }
+        .tb .miei { text-transform: capitalize; }
+        .tb .lg-t { display: none; }
+        .tb #admin-user-filter:not(.hidden) { order: 5; width: 100%; height: 34px; margin: 0; padding-top: 0; padding-bottom: 0; font-size: .8rem; }
+        .tb #tb-actions { order: 6; width: 100%; }
+        .tb #tb-actions .action-buttons-container { flex-wrap: nowrap; gap: 6px; }
+        .tb #tb-actions #btn-mail-week { flex: 1; order: 0; }
+        .tb #tb-actions button { height: 34px; padding: 0 8px; font-size: .8rem; }
+    }
+</style>
+<style>
+    /* Istruttori: domenica visibile quando ha turni o lezioni */
+    #grid-altri.con-dom .day-column:nth-child(7) { display: block; }
+    @media (min-width: 901px) { #grid-altri.con-dom, .grid-panel #grid-altri.week-grid.con-dom { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+    /* barra Turni su computer: una riga, senza riquadro */
+    @media (min-width: 601px) {
+        .tb, [data-theme="dark"] .tb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; padding: 0; margin: 0 0 14px; background: none; border: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+        .tb .tb-row.week-navigator, [data-theme="dark"] .tb .tb-row.week-navigator, .tb .tb-bottom, .tb .controls-row, .tb .filter-container { display: contents; }
+        .tb .nav-arrows { order: 1; width: auto; gap: 2px; }
+        .tb .nav-arrows button { width: 34px; height: 34px; min-width: 34px; padding: 0; font-size: .9rem; }
+        .tb-week { min-width: 215px; font-size: 1rem; }
+        .tb .nav-tools { order: 2; gap: 6px; margin-right: 8px; }
+        .tb .nav-tools button, .tb #tb-actions button { height: 34px; margin: 0; padding: 0 12px; font-size: .82rem; }
+        .tb .view-switcher { order: 3; height: 34px; margin: 0; padding: 2px; box-sizing: border-box; }
+        .tb .view-switcher button { height: 28px; margin: 0; padding: 0 12px; font-size: .82rem; }
+        .tb .checkbox-filter:not(.hidden) { order: 4; height: 34px; margin: 0; padding: 0 12px; box-sizing: border-box; font-size: .82rem; }
+        .tb #admin-user-filter:not(.hidden) { order: 5; width: auto; max-width: 200px; height: 34px; margin: 0; padding-top: 0; padding-bottom: 0; font-size: .82rem; }
+        .tb #tb-actions { order: 6; margin-left: auto; }
+        .tb .lg-t { display: none; }
+        .tb .miei { text-transform: capitalize; }
     }
 </style>
 </head>
@@ -1199,8 +1247,8 @@
         <div class="tb-row tb-bottom">
             <div class="controls-row">
                 <div class="view-switcher">
-                    <button id="btn-view-cat" class="active" onclick="switchView('categories')">Per Categoria</button>
-                    <button id="btn-view-uni" onclick="switchView('unified')">Vista Unica</button>
+                    <button id="btn-view-cat" class="active" onclick="switchView('categories')"><span><span class="lg-t">Per </span>Categoria</span></button>
+                    <button id="btn-view-uni" onclick="switchView('unified')"><span><span class="lg-t">Vista </span>Unica</span></button>
                 </div>
                 <div class="filter-container">
                     <select id="admin-user-filter" class="hidden" onchange="applyUserFilter(this.value)">
@@ -1208,14 +1256,14 @@
                     </select>
                     <label id="collab-filter-container" class="checkbox-filter hidden">
                         <input type="checkbox" id="collab-me-filter" onchange="toggleMyShifts()">
-                        <span>Solo i miei turni</span>
+                        <span><span class="lg-t">Solo i </span><span class="miei">miei</span><span class="lg-t"> turni</span></span>
                     </label>
                 </div>
             </div>
             <div id="tb-actions">
                 <div class="action-buttons-container">
                     <button id="btn-excel-mode" class="btn-secondary hidden" onclick="openExcelModal()" title="Inserimento Tabellare"><i class=ig-grid></i> Tabella</button>
-                    <button id="btn-mail-week" class="btn-secondary hidden" onclick="openMailModal()"><i class=ig-mail></i> Invia turni della settimana</button>
+                    <button id="btn-mail-week" title="Invia turni della settimana" class="btn-secondary hidden" onclick="openMailModal()"><i class=ig-mail></i> <span>Invia<span class="lg-t"> turni della settimana</span></span></button>
                     <button id="btn-add-shift" class="btn-primary hidden" onclick="openAddModal()"><i class=ig-plus></i> Aggiungi</button>
                 </div>
             </div>
@@ -1233,10 +1281,6 @@
         <div id="grid-segreteria" class="week-grid"></div></div>
         <div class="grid-panel"><div class="grid-section-title alt"><span><i class=ig-dumbbell></i> Istruttori</span><div style="display:flex; gap:6px;"><button class="btn-dup-cat hidden admin-dup-btn" onclick="openDupModal('altri')"><i class=ig-duplicate></i></button><button class="btn-dup-cat hidden admin-dup-btn" onclick="deleteWeekCategory('altri')" title="Elimina tutti i turni di questa settimana"><i class=ig-trash></i></button></div></div>
         <div id="grid-altri" class="week-grid"></div></div>
-        <div id="private-grid-section" class="hidden">
-            <div class="grid-panel"><div class="grid-section-title priv"><span><i class=ig-lock></i> Lezioni private (solo Admin/Segreteria)</span></div>
-            <div id="grid-privati" class="week-grid"></div></div>
-        </div>
     </div>
     <div id="view-mode-unified" class="hidden">
         <div class="grid-panel"><div class="grid-section-title uni"><i class=ig-calendar></i> Tutti i Turni</div>
@@ -1431,7 +1475,7 @@
             // Show Download PDF button for everyone
             document.getElementById('btn-download-pdf').classList.remove('hidden');
             document.getElementById('btn-ics').classList.toggle('hidden', isAdmin);
-            document.getElementById('btn-private-shifts').classList.toggle('hidden', canManageShifts);
+            document.getElementById('btn-private-shifts').classList.add('hidden'); // le lezioni private sono nel box Istruttori
             document.body.classList.toggle('is-admin', isAdmin);
 
             if (canManageShifts) {
@@ -1440,7 +1484,6 @@
                 document.getElementById('btn-excel-mode').classList.remove('hidden');
                 document.getElementById('admin-user-filter').classList.remove('hidden');
                 document.querySelectorAll('.admin-dup-btn').forEach(btn => btn.classList.remove('hidden'));
-                document.getElementById('private-grid-section').classList.remove('hidden');
                 await loadUsers();
             }
             if (!isAdmin) {
@@ -1449,7 +1492,7 @@
             renderWeek();
             loadPlannedShifts(); 
             loadNotes(); 
-            if (canManageShifts) loadPrivateShiftsRealtime();
+            loadPrivateShiftsRealtime();
         } else { try { window.location.href = "index.html"; } catch (e) {} }
     });
 
@@ -1534,7 +1577,7 @@
         document.getElementById('week-range-label').innerText = `Week ${weekNum} | ${currentWeekStart.toLocaleDateString('it-IT', options)} - ${endOfWeek.toLocaleDateString('it-IT', options)}`;
         document.getElementById('nav-date-picker').value = formatDate(currentWeekStart);
 
-        const grids = ['grid-assistenti', 'grid-segreteria', 'grid-altri', 'grid-tutti', 'grid-privati'];
+        const grids = ['grid-assistenti', 'grid-segreteria', 'grid-altri', 'grid-tutti'];
         grids.forEach(gridId => {
             const gridEl = document.getElementById(gridId);
             gridEl.innerHTML = ""; 
@@ -1723,35 +1766,32 @@
     // Griglia settimanale "<i class=ig-lock></i> Turni Privati", visibile solo ad admin/segreteria: stesso schema
     // delle altre categorie (colonne per giorno), ma alimentata da "turni_privati" in realtime.
     function loadPrivateShiftsRealtime() {
-        const q = query(collection(db, "turni_privati"));
+        // admin e segreteria le vedono tutte, ogni collaboratore solo le proprie (lo impongono anche le regole Firebase)
+        const q = canManageShifts ? query(collection(db, "turni_privati")) : query(collection(db, "turni_privati"), where("email", "==", currentUser.email));
         onSnapshot(q, (snap) => {
             allPrivateShiftsData = [];
             snap.forEach(d => allPrivateShiftsData.push({ id: d.id, ...d.data() }));
+            if (!canManageShifts) allPrivateShiftsData = allPrivateShiftsData.filter(s => s.email === currentUser.email);
             allPrivateShiftsData.sort((a,b) => a.start.localeCompare(b.start));
             renderPrivateShiftsFromData();
         }, (error) => { console.error(error); });
     }
 
-    function renderPrivateShiftsFromData() {
-        if (!canManageShifts) return;
-        document.querySelectorAll('[id^="col-"][id$="-privati"]').forEach(el => el.innerHTML = "");
-        allPrivateShiftsData.forEach(s => {
-            const col = document.getElementById(`col-${s.date}-privati`);
-            if (col) col.appendChild(createPrivateCard(s));
-        });
-    }
+    function renderPrivateShiftsFromData() { renderShiftsFromData(); }
 
     function createPrivateCard(s) {
         const card = document.createElement('div');
         card.className = 'shift-card';
         card.style.borderLeftColor = 'var(--primary)';
-        const actions = `
+        card.style.setProperty('--tint', '#007aff');
+        if (s.email === currentUser?.email) card.classList.add('is-mine');
+        const actions = !canManageShifts ? '' : `
             <div class="card-actions">
                 <button class="action-btn" onclick="window.openEditPrivateModal('${s.id}')" title="Modifica"><i class=ig-pencil></i></button>
                 <button class="action-btn del" onclick="window.deletePrivateShift('${s.id}')" title="Elimina">×</button>
             </div>
         `;
-        card.innerHTML = `${actions}<div class="shift-content-row"><span class="shift-time-badge">${s.start} - ${s.end}</span><span class="shift-user-inline">${s.userName || s.email}</span></div><span class="shift-role" style="color:var(--primary)">${s.role}</span>`;
+        card.innerHTML = `${actions}<div class="shift-content-row"><span class="shift-time-badge">${s.start} - ${s.end}</span><span class="shift-user-inline">${s.userName || s.email}</span></div><span class="shift-role" style="color:var(--primary)"><i class=ig-lock></i> Lezione privata</span>`;
         return card;
     }
 
@@ -1825,30 +1865,33 @@
             return true;
         });
 
-        filteredShifts.forEach(s => {
-            let suffix = 'altri'; let showRole = true; 
-            if (s.role === 'Assistente bagnanti') { suffix = 'assistenti'; showRole = false; } 
-            else if (s.role === 'Segreteria') { suffix = 'segreteria'; showRole = false; }
-            const colIdSpecific = `col-${s.date}-${suffix}`;
-            const colSpecific = document.getElementById(colIdSpecific);
-            if (colSpecific) colSpecific.appendChild(createCard(s, showRole));
-            const colIdUnified = `col-${s.date}-tutti`;
-            const colUnified = document.getElementById(colIdUnified);
-            if (colUnified) colUnified.appendChild(createCard(s, true));
+        const lezioni = allPrivateShiftsData.filter(s => (!activeUserFilter || s.email === activeUserFilter) && (!onlyMyShifts || s.email === currentUser?.email));
+
+        [...filteredShifts, ...lezioni.map(s => ({ ...s, privata: true }))].sort((a,b) => a.start.localeCompare(b.start)).forEach(s => {
+            let suffix = 'altri'; let showRole = true;
+            if (!s.privata && s.role === 'Assistente bagnanti') { suffix = 'assistenti'; showRole = false; }
+            else if (!s.privata && s.role === 'Segreteria') { suffix = 'segreteria'; showRole = false; }
+            const scheda = (mostra) => s.privata ? createPrivateCard(s) : createCard(s, mostra);
+            const colSpecific = document.getElementById(`col-${s.date}-${suffix}`);
+            if (colSpecific) colSpecific.appendChild(scheda(showRole));
+            const colUnified = document.getElementById(`col-${s.date}-tutti`);
+            if (colUnified) colUnified.appendChild(scheda(true));
         });
+        // la domenica nel box Istruttori compare solo se c'è qualcosa
+        document.getElementById('grid-altri').classList.toggle('con-dom', !!document.querySelector('#grid-altri .day-column:nth-child(7) .shift-card'));
         ordinaBox();
     }
 
     // Sottomenu: si vede un box alla volta. Le voci sono ordinate in base ai turni di chi guarda
     // (più ore = prima) e si apre la prima, finché non se ne sceglie un'altra.
-    const NOMI_BOX = { assistenti: 'Ass. Bag.', segreteria: 'Segreteria', altri: 'Istruttori', privati: 'Lezioni private' };
+    const NOMI_BOX = { assistenti: 'Ass. Bag.', segreteria: 'Segreteria', altri: 'Istruttori' };
     let boxScelto = null;
     function ordinaBox() {
         const da = formatDate(currentWeekStart), fineSett = new Date(currentWeekStart);
         fineSett.setDate(fineSett.getDate() + 6);
         const a = formatDate(fineSett), io = String(currentUser?.email || '').toLowerCase();
         const ore = { assistenti: 0, segreteria: 0, altri: 0 };
-        allShiftsData.forEach(s => {
+        [...allShiftsData, ...allPrivateShiftsData].forEach(s => {
             if (s.date < da || s.date > a) return;
             if (String((s.sostituto ? s.sostituto.email : s.email) || '').toLowerCase() !== io) return;
             const [h1, m1] = s.start.split(':').map(Number), [h2, m2] = s.end.split(':').map(Number);
@@ -1856,8 +1899,6 @@
             ore[s.role === 'Assistente bagnanti' ? 'assistenti' : s.role === 'Segreteria' ? 'segreteria' : 'altri'] += durata;
         });
         const voci = Object.keys(ore).sort((x, y) => ore[y] - ore[x]);
-        const privati = document.getElementById('private-grid-section');
-        if (!privati.classList.contains('hidden')) voci.push('privati');
         const attivo = voci.includes(boxScelto) ? boxScelto : voci[0];
         const menu = document.getElementById('box-menu');
         menu.innerHTML = '';
@@ -1870,7 +1911,7 @@
         });
         Object.keys(NOMI_BOX).forEach(k => {
             const g = document.getElementById('grid-' + k);
-            if (g) (k === 'privati' ? privati : g.closest('.grid-panel')).classList.toggle('box-chiuso', k !== attivo);
+            if (g) g.closest('.grid-panel').classList.toggle('box-chiuso', k !== attivo);
         });
     }
 
