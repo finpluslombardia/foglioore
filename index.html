@@ -1043,6 +1043,19 @@
     body .admin-tabs button.active, [data-theme="dark"] body .admin-tabs button.active { color: var(--primary); border-bottom-color: var(--primary); background: none; box-shadow: none; }
     @media (max-width: 600px) { body .admin-tabs { width: 100%; } body .admin-tabs button { padding: 8px 10px 9px; font-size: 0.8rem; } }
 </style>
+<style>
+    /* menu principale, stile Stat CF */
+    body.has-appnav #app-nav { width: max-content; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; margin: 0 auto 22px; box-shadow: 0 4px 16px rgba(0,60,140,0.08), inset 0 1px 0 rgba(255,255,255,0.8); }
+    #app-nav a { flex: none; padding: 11px 24px; font-size: 0.95rem; font-weight: 500; }
+    #app-nav a.on { font-weight: 600; }
+    #app-nav a.nav-adm-l { display: none; }
+    body.nav-adm #app-nav a.nav-adm-l { display: block; }
+    @media (max-width: 700px) {
+        body.has-appnav #app-nav { width: 100%; }
+        #app-nav a { flex: 1; padding: 10px 4px; font-size: 0.85rem; }
+        body.has-appnav.nav-adm #app-nav { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 24px; }
+    }
+</style>
 </head>
 <body>
 
@@ -1064,8 +1077,8 @@
         <button type="button" class="af-btn af-theme" aria-label="Modalità chiara o scura" onclick="toggleTheme()"><i class="ig-moon af-l"></i><i class="ig-sun af-d"></i></button>
         <button type="button" class="af-btn" onclick="appLogout()">Esci</button>
     </div>
-    <nav id="app-nav" aria-label="Sezioni"><a href="index.html" class="on" aria-current="page">Ore</a><a href="turni_settimanali.html">Turni</a><a href="disponibilita.html">Disponibilità</a></nav>
-    <script>try { if (localStorage.getItem('appnav') === '1') document.body.classList.add('has-appnav'); } catch(e) {}</script>
+    <nav id="app-nav" aria-label="Sezioni"><a href="index.html" class="on" aria-current="page">Ore</a><a href="turni_settimanali.html">Turni</a><a href="disponibilita.html">Disponibilità</a><a class="nav-adm-l" href="index.html#stat">Statistiche</a><a class="nav-adm-l" href="index.html#anag">Anagrafiche</a><a class="nav-adm-l" href="index.html#export">Esporta</a></nav>
+    <script>try { if (localStorage.getItem('appnav') === '1') document.body.classList.add('has-appnav'); if (localStorage.getItem('appadmin') === '1') document.body.classList.add('nav-adm'); } catch(e) {}</script>
     <div class="page-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
         <div>
             <h2 id="welcome-msg" style="margin:0">Login</h2>
@@ -1236,9 +1249,6 @@
             <button data-tab="compensi" onclick="switchAdminTab('compensi')"><i class=ig-wrench></i> Compensi</button>
             <button data-tab="stagione" onclick="switchAdminTab('stagione')"><i class=ig-trend></i> Stagione</button>
             <button data-tab="anno" onclick="switchAdminTab('anno')"><i class=ig-calendar></i> Anno solare</button>
-            <button data-tab="stat" onclick="switchAdminTab('stat')"><i class=ig-chart-bar></i> Statistiche</button>
-            <button data-tab="anag" onclick="switchAdminTab('anag')"><i class=ig-wrench></i> Anagrafiche</button>
-            <button data-tab="export" onclick="switchAdminTab('export')"><i class=ig-download></i> Esporta</button>
         </div>
 
         <div id="atab-mese" class="atab active">
@@ -1820,7 +1830,7 @@
             // AGGIUNTO QUI: Nascondi il tasto calendario al login
             if(document.getElementById('week-btn')) document.getElementById('week-btn').classList.add('hidden');
             document.getElementById('disp-btn').classList.add('hidden');
-            { const _n = false; document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
+            { const _n = false; document.body.classList.remove('nav-adm'); document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
             
             document.getElementById('welcome-msg').innerText = "Login";
         } else {
@@ -1829,7 +1839,7 @@
             // AGGIUNTO QUI: Mostra il tasto calendario dopo il login
             if(document.getElementById('week-btn')) document.getElementById('week-btn').classList.remove('hidden');
             document.getElementById('disp-btn').classList.toggle('hidden', !!currentUser && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-            { const _n = !!currentUser; document.body.classList.toggle('is-admin', _n && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()); document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
+            { const _n = !!currentUser; const _a = _n && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase(); document.body.classList.toggle('is-admin', _a); document.body.classList.toggle('nav-adm', _a); try { localStorage.setItem('appadmin', _a ? '1' : '0'); } catch(e) {} document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
         }
     };
 
@@ -1994,6 +2004,9 @@
                     if(adminBad) adminBad.classList.add('hidden');
                 }
                 switchView(baseView);
+                // arrivo da Turni o Disponibilità su una voce del menu
+                const voce = location.hash.slice(1);
+                if (isAdmin && ['stat', 'anag', 'export'].includes(voce)) { history.replaceState(history.state, '', location.pathname); switchAdminTab(voce); }
 
                 // Inizializza lo stato storico per supportare il tasto indietro
                 try { if (!history.state) history.replaceState({ view: baseView }, ""); } catch(e) {}
@@ -2515,10 +2528,25 @@
     let adminTab = 'mese';
     let compensiLoaded = false;
 
+    // Statistiche, Anagrafiche ed Esporta stanno nel menu principale
+    const NEL_MENU = ['stat', 'anag', 'export'];
+    function segnaMenu(name) {
+        const meta = NEL_MENU.includes(name) ? 'index.html#' + name : 'index.html';
+        document.querySelectorAll('#app-nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === meta));
+        document.querySelector('.admin-tabs').style.display = NEL_MENU.includes(name) ? 'none' : '';
+    }
+    document.getElementById('app-nav').addEventListener('click', (ev) => {
+        const a = ev.target.closest('a');
+        if (!a || !document.body.classList.contains('is-admin') || !a.getAttribute('href').startsWith('index.html')) return;
+        ev.preventDefault();
+        switchAdminTab(a.getAttribute('href').split('#')[1] || 'mese');
+    });
+
     window.switchAdminTab = async (name) => {
         adminTab = name;
         document.querySelectorAll('.atab').forEach(el => el.classList.toggle('active', el.id === 'atab-' + name));
         document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+        segnaMenu(name);
         await refreshAdminTab(false);
     };
 
