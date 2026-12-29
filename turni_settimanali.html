@@ -937,6 +937,19 @@
     #view-mode-categories .box-chiuso { display: none !important; }
     @media (max-width: 600px) { #box-menu button, [data-theme="dark"] #box-menu button { flex: 1 1 auto; min-width: 0; padding: 8px 2px 9px; font-size: 0.78rem; white-space: nowrap; } }
 </style>
+<style>
+    /* menu principale, stile Stat CF */
+    body.has-appnav #app-nav { width: max-content; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; margin: 0 auto 22px; box-shadow: 0 4px 16px rgba(0,60,140,0.08), inset 0 1px 0 rgba(255,255,255,0.8); }
+    #app-nav a { flex: none; padding: 11px 24px; font-size: 0.95rem; font-weight: 500; }
+    #app-nav a.on { font-weight: 600; }
+    #app-nav a.nav-adm-l { display: none; }
+    body.nav-adm #app-nav a.nav-adm-l { display: block; }
+    @media (max-width: 700px) {
+        body.has-appnav #app-nav { width: 100%; }
+        #app-nav a { flex: 1; padding: 10px 4px; font-size: 0.85rem; }
+        body.has-appnav.nav-adm #app-nav { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 24px; }
+    }
+</style>
 </head>
 <body class="in-attesa">
 
@@ -1156,8 +1169,8 @@
         <button type="button" class="af-btn af-theme" aria-label="Modalità chiara o scura" onclick="toggleTheme()"><i class="ig-moon af-l"></i><i class="ig-sun af-d"></i></button>
         <button type="button" class="af-btn" onclick="appLogout()">Esci</button>
     </div>
-    <nav id="app-nav" aria-label="Sezioni"><a href="index.html">Ore</a><a href="turni_settimanali.html" class="on" aria-current="page">Turni</a><a href="disponibilita.html">Disponibilità</a></nav>
-    <script>try { if (localStorage.getItem('appnav') === '1') document.body.classList.add('has-appnav'); } catch(e) {}</script>
+    <nav id="app-nav" aria-label="Sezioni"><a href="index.html">Ore</a><a href="turni_settimanali.html" class="on" aria-current="page">Turni</a><a href="disponibilita.html">Disponibilità</a><a class="nav-adm-l" href="index.html#stat">Statistiche</a><a class="nav-adm-l" href="index.html#anag">Anagrafiche</a><a class="nav-adm-l" href="index.html#export">Esporta</a></nav>
+    <script>try { if (localStorage.getItem('appnav') === '1') document.body.classList.add('has-appnav'); if (localStorage.getItem('appadmin') === '1') document.body.classList.add('nav-adm'); } catch(e) {}</script>
     <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
         <a onclick="tryGoHome()" class="back-link">❮ Torna al Foglio Ore</a>
         <div id="top-actions" style="display:flex; gap:10px;">
@@ -1413,6 +1426,7 @@
             canManageShifts = isAdmin || (user.email.toLowerCase() === SEGRETARIA_EMAIL.toLowerCase());
             
             { const _n = true; document.body.classList.toggle('has-appnav', _n); try { localStorage.setItem('appnav', _n ? '1' : '0'); } catch(e) {} }
+            { const _a = currentUser.email.toLowerCase() === 'a.chiodini01@gmail.com'; document.body.classList.toggle('nav-adm', _a); try { localStorage.setItem('appadmin', _a ? '1' : '0'); } catch(e) {} }
 
             // Show Download PDF button for everyone
             document.getElementById('btn-download-pdf').classList.remove('hidden');
