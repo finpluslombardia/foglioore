@@ -2842,6 +2842,32 @@
     { const f = document.getElementById('app-foot'); document.querySelector('.container').appendChild(f); }
     window.appLogout = () => signOut(auth).catch(e => console.error(e));
 </script>
+<script>
+/* Safari su computer: il campo orario nativo non si cancella e mostra un finto "12:30". Lo sostituisco con una casella di testo. */
+(() => {
+    const safariDesktop = /^((?!chrome|chromium|android).)*safari/i.test(navigator.userAgent) && matchMedia('(pointer: fine)').matches;
+    if (!safariDesktop) return;
+    const converti = () => document.querySelectorAll('input[type="time"]').forEach(i => {
+        const v = i.value;
+        i.type = 'text'; i.value = v; i.dataset.ora = '1';
+        i.placeholder = '--:--'; i.maxLength = 5; i.inputMode = 'numeric'; i.autocomplete = 'off';
+    });
+    // "9" -> 09:00, "930" o "9.30" -> 09:30; se non è un orario la casella si svuota
+    const sistema = e => {
+        const i = e.target;
+        if (!i.dataset || !i.dataset.ora || !i.value) return;
+        const t = i.value.trim().replace(/[.,h ]/g, ':');
+        const m = t.match(/^(\d{1,2}):(\d{2})$/) || t.match(/^(\d{1,2}?)(\d{2})$/) || t.match(/^(\d{1,2}):?()$/);
+        const ok = m && +m[1] < 24 && +(m[2] || 0) < 60;
+        i.value = ok ? `${m[1].padStart(2, '0')}:${m[2] || '00'}` : '';
+    };
+    document.addEventListener('change', sistema, true);
+    document.addEventListener('focusout', sistema, true);
+    document.addEventListener('click', e => { if (e.target.dataset && e.target.dataset.ora) e.target.select(); });
+    new MutationObserver(converti).observe(document.body, { childList: true, subtree: true });
+    converti();
+})();
+</script>
 
 </body>
 </html>
