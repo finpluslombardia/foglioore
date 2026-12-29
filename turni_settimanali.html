@@ -241,7 +241,8 @@
         /* INSERIMENTO SETTIMANALE (TABELLA) */
         .weekly-input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
         .weekly-input-label { font-size: 0.8rem; font-weight: 600; width: 60px; color: var(--text-muted); }
-        .weekly-input-field { flex: 1; margin: 0 !important; font-size: 0.85rem; padding: 6px; }
+        .weekly-input-field { flex: 1; min-width: 0; margin: 0 !important; font-size: 0.85rem; padding: 6px; }
+        #add-shift-modal select.weekly-input-field.hidden { display: none !important; }
 
         /* SEZIONI GRIGLIE */
         .grid-section-title {
@@ -1048,6 +1049,18 @@
         #add-shift-modal .day-toggle-btn { min-width: 0; white-space: nowrap; }
         #add-shift-modal .p-azioni { flex-direction: row-reverse; gap: 10px; }
         #add-shift-modal .p-azioni button { flex: 1; width: auto; margin: 0; }
+        #add-shift-modal #weekly-rows-container { max-height: none !important; }
+    }
+</style>
+<style>
+    /* settimana intera su telefono: tipo sopra, orari sotto */
+    @media (max-width: 700px) {
+        #add-shift-modal .weekly-input-row { display: grid; grid-template-columns: 52px minmax(0,1fr) minmax(0,1fr); gap: 6px; }
+        #add-shift-modal .weekly-input-label { grid-column: 1; width: auto; }
+        #add-shift-modal .weekly-input-row .w-tipo { grid-column: 2 / 4; width: 100%; }
+        #add-shift-modal .weekly-input-row .w-start { grid-column: 2; width: 100%; padding-left: 10px; padding-right: 6px; }
+        #add-shift-modal .weekly-input-row .w-end { grid-column: 3; width: 100%; padding-left: 10px; padding-right: 6px; }
+        #add-shift-modal .weekly-input-row input[style*="hidden"] { display: none; }
     }
 </style>
 </head>
@@ -1103,7 +1116,7 @@
         
         <!-- SEZIONE 2: SETTIMANA INTERA (NUOVO) -->
         <div id="weekly-plan-section" class="hidden">
-            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px">Inserisci orari per ogni giorno (lascia vuoto se riposo).</p>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px">Compila ogni giorno: quelli lasciati vuoti non vengono inseriti.</p>
             <div id="weekly-rows-container" style="max-height:300px; overflow-y:auto; margin-bottom:15px; padding-right:5px;">
                 <!-- Righe generate via JS -->
             </div>
@@ -2181,6 +2194,7 @@
             div.className = 'weekly-input-row';
             div.innerHTML = `
                 <div class="weekly-input-label">${label}</div>
+                <select class="weekly-input-field w-tipo hidden" aria-label="Tipo ${label}"><option value="">Turno</option>${ASSENZE.map(a => `<option value="${a}">${a}</option>`).join('')}</select>
                 <input type="time" class="weekly-input-field w-start" data-date="${dateStr}">
                 <input type="time" class="weekly-input-field w-end" data-date="${dateStr}">
             `;
@@ -2210,6 +2224,15 @@
         if (a) document.getElementById('p-orari').classList.add('hidden');
     }
     window.currentAddModeNow = () => currentAddMode;
+    // una riga della settimana intera: null se va saltata
+    function valoriRiga(r) {
+        const a = document.getElementById('p-role').value === 'Segreteria' ? r.querySelector('.w-tipo').value : '';
+        const date = r.querySelector('.w-start').dataset.date;
+        let start = a && a !== 'Permesso' ? '' : r.querySelector('.w-start').value;
+        let end = a && a !== 'Permesso' ? '' : r.querySelector('.w-end').value;
+        if (a && !start && !end) start = end = '00:00';
+        return start && end ? { date, start, end, assenza: a } : null;
+    }
     function aggiornaModulo() {
         const sel = document.getElementById('p-role'), inModifica = !!document.getElementById('p-id').value;
         const box = document.getElementById('p-role-chips');
@@ -2220,17 +2243,24 @@
             b.onclick = () => { sel.value = o.value; aggiornaModulo(); };
             box.appendChild(b);
         });
-        if (assenzaScelta() && currentAddMode === 'weekly' && !inModifica) window.switchAddMode('multi');
         aggiornaTipo();
+        const perGiorno = currentAddMode === 'weekly' && !inModifica, segr = sel.value === 'Segreteria';
+        if (perGiorno) document.getElementById('p-tipo').classList.add('hidden');   // nella settimana intera il tipo si sceglie riga per riga
+        document.querySelectorAll('.weekly-input-row').forEach(r => {
+            const t = r.querySelector('.w-tipo');
+            t.classList.toggle('hidden', !segr);
+            const senzaOre = segr && t.value && t.value !== 'Permesso';
+            r.querySelectorAll('input').forEach(i => i.style.visibility = senzaOre ? 'hidden' : '');
+        });
         const inizio = document.getElementById('p-start').value, fine = document.getElementById('p-end').value;
         document.querySelectorAll('#p-orari button').forEach(b => b.className = b.dataset.o === `${inizio}-${fine}` ? 'on' : '');
         document.getElementById('p-privata').classList.toggle('hidden', inModifica || sel.value !== PRIVATA);
-        document.getElementById('p-mode-link').classList.toggle('hidden', inModifica || !!assenzaScelta());
+        document.getElementById('p-mode-link').classList.toggle('hidden', inModifica);
         document.querySelector('#p-mode-link a').textContent = currentAddMode === 'multi' ? 'Orari diversi per ogni giorno' : 'Stesso orario per tutti i giorni';
         const n = currentAddMode === 'multi'
             ? document.querySelectorAll('.day-toggle-btn.selected').length
-            : [...document.querySelectorAll('.weekly-input-row')].filter(r => r.querySelector('.w-start').value && r.querySelector('.w-end').value).length;
-        const cosa = assenzaScelta() ? (n === 1 ? 'giorno' : 'giorni') + ' di ' + assenzaScelta().toLowerCase() : sel.value === PRIVATA ? (n === 1 ? 'lezione privata' : 'lezioni private') : (n === 1 ? 'turno' : 'turni');
+            : [...document.querySelectorAll('.weekly-input-row')].filter(valoriRiga).length;
+        const cosa = perGiorno && segr ? (n === 1 ? 'giorno' : 'giorni') : assenzaScelta() ? (n === 1 ? 'giorno' : 'giorni') + ' di ' + assenzaScelta().toLowerCase() : sel.value === PRIVATA ? (n === 1 ? 'lezione privata' : 'lezioni private') : (n === 1 ? 'turno' : 'turni');
         document.getElementById('p-salva').textContent = inModifica ? 'Salva modifiche' : n ? `Aggiungi ${n} ${cosa}` : 'Aggiungi';
     }
     function orariFrequenti() {
@@ -2552,9 +2582,9 @@
         const userName = userObj ? userObj.nome : email;
         const privata = role === PRIVATA;
         const nota = document.getElementById('p-note').value.trim();
-        const aggiungi = (date, start, end) => {
+        const aggiungi = (date, start, end, assenza = assenzaScelta()) => {
             if (privata) batch.set(doc(collection(db, "turni_privati")), { email, userName, date, role, start, end, note: nota, createdBy: currentUser.email, createdAt: new Date() });
-            else batch.set(doc(collection(db, "programmazione_turni")), { email, userName, date, role, start, end, ...(assenzaScelta() ? { assenza: assenzaScelta() } : {}), created_at: new Date() });
+            else batch.set(doc(collection(db, "programmazione_turni")), { email, userName, date, role, start, end, ...(assenza ? { assenza } : {}), created_at: new Date() });
             count++;
         };
 
@@ -2570,18 +2600,15 @@
         } else {
             const rows = document.querySelectorAll('.weekly-input-row');
             rows.forEach(row => {
-                const startInput = row.querySelector('.w-start');
-                const endInput = row.querySelector('.w-end');
-                if (startInput.value && endInput.value) {
-                    aggiungi(startInput.dataset.date, startInput.value, endInput.value);
-                }
+                const v = valoriRiga(row);
+                if (v) aggiungi(v.date, v.start, v.end, v.assenza);
             });
         }
 
         if (count > 0) {
             try {
                 await batch.commit();
-                window.toast(privata ? `Lezioni private inserite: ${count}` : assenzaScelta() ? `${assenzaScelta()}: ${count} ${count === 1 ? 'giorno inserito' : 'giorni inseriti'}` : `Creati ${count} turni`);
+                window.toast(privata ? `Lezioni private inserite: ${count}` : currentAddMode === 'weekly' && role === 'Segreteria' ? `Giorni inseriti: ${count}` : assenzaScelta() ? `${assenzaScelta()}: ${count} ${count === 1 ? 'giorno inserito' : 'giorni inseriti'}` : `Creati ${count} turni`);
                 if (!keepOpen) {
                     window.closeModal('add-shift-modal');
                 } else {
