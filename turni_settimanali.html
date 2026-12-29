@@ -1036,6 +1036,20 @@
     #mail-zone small { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: rgba(120,140,170,.18); font-size: .7rem; line-height: 18px; text-align: center; }
     @media (max-width: 600px) { #mail-zone button { flex: 1; padding: 7px 2px 9px; font-size: .8rem; } }
 </style>
+<style>
+    .grid-panel .shift-card.assenza, .shift-card.assenza { border-style: dashed; border-left-style: solid; --tint: #0a84ff; }
+    .shift-card.assenza .shift-time-badge { text-transform: uppercase; letter-spacing: .03em; }
+</style>
+<style>
+    /* finestra Aggiungi: più larga su computer */
+    @media (min-width: 701px) {
+        #add-shift-modal .modal-box { max-width: 800px !important; padding: 26px 30px; }
+        #add-shift-modal .day-toggle-container { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+        #add-shift-modal .day-toggle-btn { min-width: 0; white-space: nowrap; }
+        #add-shift-modal .p-azioni { flex-direction: row-reverse; gap: 10px; }
+        #add-shift-modal .p-azioni button { flex: 1; width: auto; margin: 0; }
+    }
+</style>
 </head>
 <body class="in-attesa">
 
@@ -1069,14 +1083,19 @@
             <option value="Lezione individuale">Lezione privata</option>
         </select>
 
+        <div id="p-tipo" class="hidden">
+            <label>Tipo</label>
+            <div id="p-tipo-chips" class="chips"></div>
+        </div>
+
         <!-- SEZIONE 1: GIORNI MULTIPLI (DEFAULT) -->
         <div id="multi-day-section">
             <div class="riga-label"><label>Giorni</label><span><button type="button" onclick="sceglGiorni('feriali')">Lun–Ven</button><button type="button" onclick="sceglGiorni('tutti')">Tutti</button><button type="button" onclick="sceglGiorni('nessuno')">Nessuno</button></span></div>
             <div id="day-toggles-container" class="day-toggle-container"></div>
-            <div class="riga-label"><label>Orario</label></div>
+            <div class="riga-label" id="p-orario-titolo"><label>Orario</label></div>
             <div id="p-orari" class="chips"></div>
             
-            <div style="display:flex; gap:10px; margin-bottom:20px">
+            <div id="p-ore" style="display:flex; gap:10px; margin-bottom:20px">
                 <div style="flex:1"><label>Inizio</label><input type="time" id="p-start"></div>
                 <div style="flex:1"><label>Fine</label><input type="time" id="p-end"></div>
             </div>
@@ -1101,7 +1120,7 @@
         <div id="single-date-section" class="hidden">
             <label>Data</label>
             <input type="date" id="p-date">
-             <div style="display:flex; gap:10px; margin-bottom:20px">
+             <div id="p-ore-edit" style="display:flex; gap:10px; margin-bottom:20px">
                 <div style="flex:1"><label>Inizio</label><input type="time" id="p-start-edit"></div>
                 <div style="flex:1"><label>Fine</label><input type="time" id="p-end-edit"></div>
             </div>
@@ -1473,7 +1492,7 @@
         };
         allShiftsData.forEach(s => {
             const sub = s.sostituto && s.sostituto.email ? s.sostituto.email.toLowerCase() : null;
-            if (sub ? sub === me : (s.email || '').toLowerCase() === me) add(s.date, s.role, s.start, s.end);
+            if (!s.assenza && (sub ? sub === me : (s.email || '').toLowerCase() === me)) add(s.date, s.role, s.start, s.end);
         });
         allPrivateShiftsData.forEach(s => { if ((s.email || '').toLowerCase() === me) add(s.date, s.role, s.start, s.end); });
         fut.sort((a, b) => (a.data + a.oraInizio).localeCompare(b.data + b.oraInizio));
@@ -1585,7 +1604,7 @@
                 const nota = s.privata ? 'Lezione privata' : n === 2 ? s.role : '';
                 container.insertAdjacentHTML('beforeend', `
                     <div class="daily-summary-item${mio ? ' mio' : ''}" style="--tint:${s.privata ? '#007aff' : getRoleColor(s.role)}">
-                        <span class="ds-time">${s.start} - ${s.end}</span>
+                        <span class="ds-time">${s.assenza ? s.assenza + (s.start !== s.end ? `<br>${s.start} - ${s.end}` : '') : `${s.start} - ${s.end}`}</span>
                         <span class="ds-user">${chi.nome}${s.sostituto ? `<small>al posto di ${s.userName}</small>` : ''}</span>
                         ${nota ? `<span class="ds-role">${nota}</span>` : ''}
                     </div>`);
@@ -1861,7 +1880,8 @@
             userHtml = `<div class="user-sub-wrapper"><span class="original-user-strike">${s.userName}</span><span class="sub-user-highlight"><i class=ig-refresh></i> ${s.sostituto.nome}</span></div>`;
         }
 
-        card.innerHTML = `${actions}<div class="shift-content-row"><span class="shift-time-badge">${s.start} - ${s.end}</span>${userHtml}</div>${roleHtml}`;
+        card.innerHTML = `${actions}<div class="shift-content-row"><span class="shift-time-badge">${s.assenza ? s.assenza + (s.start !== s.end ? `<br>${s.start} - ${s.end}` : '') : `${s.start} - ${s.end}`}</span>${userHtml}</div>${roleHtml}`;
+        if (s.assenza) { card.classList.add('assenza'); card.style.setProperty('--tint', '#0a84ff'); card.style.borderLeftColor = '#0a84ff'; card.querySelector('.action-btn.sub')?.remove(); }
         return card;
     }
 
@@ -1920,7 +1940,7 @@
         const a = formatDate(fineSett), io = String(currentUser?.email || '').toLowerCase();
         const ore = { assistenti: 0, segreteria: 0, altri: 0 };
         [...allShiftsData, ...allPrivateShiftsData].forEach(s => {
-            if (s.date < da || s.date > a) return;
+            if (s.assenza || s.date < da || s.date > a) return;
             if (String((s.sostituto ? s.sostituto.email : s.email) || '').toLowerCase() !== io) return;
             const [h1, m1] = s.start.split(':').map(Number), [h2, m2] = s.end.split(':').map(Number);
             const durata = (h2 * 60 + m2 - h1 * 60 - m1 + 1440) % 1440;
@@ -1961,7 +1981,7 @@
         const totals = {};
 
         allShiftsData.forEach(s => {
-            if (s.date >= sStr && s.date <= eStr) {
+            if (!s.assenza && s.date >= sStr && s.date <= eStr) {
                 const [h1, m1] = s.start.split(':').map(Number);
                 const [h2, m2] = s.end.split(':').map(Number);
                 let duration = (h2 + m2/60) - (h1 + m1/60);
@@ -2170,6 +2190,25 @@
 
     // ----- comandi rapidi del modulo turni -----
     const PRIVATA = 'Lezione individuale';
+    // giornate di assenza della segreteria: si salvano con 00:00-00:00 (il permesso può avere un orario) e non contano come ore
+    const ASSENZE = ['Riposo', 'Ferie', 'Permesso', 'Festività'];
+    let tipoScelto = '';
+    const assenzaScelta = () => document.getElementById('p-role').value === 'Segreteria' ? tipoScelto : '';
+    function aggiornaTipo() {
+        document.getElementById('p-tipo').classList.toggle('hidden', document.getElementById('p-role').value !== 'Segreteria');
+        const box = document.getElementById('p-tipo-chips');
+        box.innerHTML = '';
+        ['', ...ASSENZE].forEach(t => {
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = t || 'Turno';
+            b.className = t === tipoScelto ? 'on' : '';
+            b.onclick = () => { tipoScelto = t; aggiornaModulo(); };
+            box.appendChild(b);
+        });
+        const a = assenzaScelta(), senzaOre = a && a !== 'Permesso';
+        ['p-orario-titolo', 'p-orari', 'p-ore', 'p-ore-edit'].forEach(id => document.getElementById(id).classList.toggle('hidden', !!senzaOre));
+        document.querySelector('#p-orario-titolo label').textContent = a === 'Permesso' ? 'Orario (facoltativo, vuoto = tutto il giorno)' : 'Orario';
+        if (a) document.getElementById('p-orari').classList.add('hidden');
+    }
     window.currentAddModeNow = () => currentAddMode;
     function aggiornaModulo() {
         const sel = document.getElementById('p-role'), inModifica = !!document.getElementById('p-id').value;
@@ -2181,20 +2220,22 @@
             b.onclick = () => { sel.value = o.value; aggiornaModulo(); };
             box.appendChild(b);
         });
+        if (assenzaScelta() && currentAddMode === 'weekly' && !inModifica) window.switchAddMode('multi');
+        aggiornaTipo();
         const inizio = document.getElementById('p-start').value, fine = document.getElementById('p-end').value;
         document.querySelectorAll('#p-orari button').forEach(b => b.className = b.dataset.o === `${inizio}-${fine}` ? 'on' : '');
         document.getElementById('p-privata').classList.toggle('hidden', inModifica || sel.value !== PRIVATA);
-        document.getElementById('p-mode-link').classList.toggle('hidden', inModifica);
+        document.getElementById('p-mode-link').classList.toggle('hidden', inModifica || !!assenzaScelta());
         document.querySelector('#p-mode-link a').textContent = currentAddMode === 'multi' ? 'Orari diversi per ogni giorno' : 'Stesso orario per tutti i giorni';
         const n = currentAddMode === 'multi'
             ? document.querySelectorAll('.day-toggle-btn.selected').length
             : [...document.querySelectorAll('.weekly-input-row')].filter(r => r.querySelector('.w-start').value && r.querySelector('.w-end').value).length;
-        const cosa = sel.value === PRIVATA ? (n === 1 ? 'lezione privata' : 'lezioni private') : (n === 1 ? 'turno' : 'turni');
+        const cosa = assenzaScelta() ? (n === 1 ? 'giorno' : 'giorni') + ' di ' + assenzaScelta().toLowerCase() : sel.value === PRIVATA ? (n === 1 ? 'lezione privata' : 'lezioni private') : (n === 1 ? 'turno' : 'turni');
         document.getElementById('p-salva').textContent = inModifica ? 'Salva modifiche' : n ? `Aggiungi ${n} ${cosa}` : 'Aggiungi';
     }
     function orariFrequenti() {
         const conta = {};
-        allShiftsData.forEach(s => { if (s.start && s.end) conta[`${s.start}-${s.end}`] = (conta[`${s.start}-${s.end}`] || 0) + 1; });
+        allShiftsData.forEach(s => { if (!s.assenza && s.start && s.end) conta[`${s.start}-${s.end}`] = (conta[`${s.start}-${s.end}`] || 0) + 1; });
         const box = document.getElementById('p-orari');
         box.innerHTML = '';
         Object.entries(conta).sort((a,b) => b[1] - a[1]).slice(0, 6).map(x => x[0]).sort().forEach(o => {
@@ -2240,6 +2281,7 @@
         document.getElementById('p-start').value = "";
         document.getElementById('p-end').value = "";
         document.getElementById('p-note').value = "";
+        tipoScelto = '';
         orariFrequenti();
         aggiornaModulo();
     };
@@ -2255,8 +2297,10 @@
         document.getElementById('btn-save-continue').classList.add('hidden'); 
         document.getElementById('p-date').value = date;
         document.getElementById('p-role').value = role;
-        document.getElementById('p-start-edit').value = start; 
-        document.getElementById('p-end-edit').value = end;
+        tipoScelto = allShiftsData.find(s => s.id === id)?.assenza || '';
+        const giornoIntero = tipoScelto && start === end;
+        document.getElementById('p-start-edit').value = giornoIntero ? '' : start;
+        document.getElementById('p-end-edit').value = giornoIntero ? '' : end;
         aggiornaModulo();
         document.getElementById('add-shift-modal').style.display = 'flex';
     };
@@ -2309,7 +2353,7 @@
                 const nome = nomi.get(email) || s.userName || email;
                 if (!persone.has(email)) persone.set(email, { email, nome, saluto: nome.trim().split(/\s+/).filter(x => !/^\d+$/.test(x)).pop() || nome, zona, turni: [] });
                 const giorno = new Date(s.date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-                persone.get(email).turni.push({ giorno: giorno.charAt(0).toUpperCase() + giorno.slice(1), inizio: s.start, fine: s.end, mansione: s.privata ? 'Lezione privata' : s.role || '' });
+                persone.get(email).turni.push({ giorno: giorno.charAt(0).toUpperCase() + giorno.slice(1), inizio: s.start, fine: s.end, assenza: s.assenza || '', mansione: s.privata ? 'Lezione privata' : s.role || '' });
             });
         const g = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
         const numero = getWeekNumber(currentWeekStart);
@@ -2405,17 +2449,17 @@
         document.getElementById('mail-stato').innerText = ovunque ? 'Chiave salvata: non te la chiederò più.' : 'Chiave salvata solo in questo browser: mancano le nuove regole Firebase.';
     };
     function testoMail(p, periodo) {
-        const righe = p.turni.map(t => `• ${t.giorno}: ${t.inizio} - ${t.fine}${p.zona === 2 && t.mansione !== 'Istruttore' ? ' - ' + t.mansione : ''}`).join('\n');
+        const righe = p.turni.map(t => `• ${t.giorno} | ${t.assenza ? t.assenza + (t.inizio !== t.fine ? ' ' + t.inizio + ' - ' + t.fine : '') : t.inizio + ' - ' + t.fine}${p.zona === 2 && t.mansione !== 'Istruttore' ? ' - ' + t.mansione : ''}`).join('\n');
         return [
             `Ciao ${p.saluto},`,
             `di seguito trovi ${ZONE_MAIL[p.zona].intro} per la settimana ${p.settimana}, ${periodo}:`,
             righe,
             // la segreteria è personale dipendente: niente disponibilità né "collaborazione"
             p.zona === 1 ? 'Ti chiediamo di controllarli con attenzione e di rispettare gli orari indicati.' : `${FRASE_MAIL} Ti chiediamo di controllarli con attenzione e di presentarti con puntualità.`,
-            `SOSTITUZIONI\nOgni sostituzione deve essere comunicata ad Alessia Russo su WhatsApp, il prima possibile, indicando giorno, orario e nome di chi ti sostituisce.`,
+            p.zona === 1 ? '' : `SOSTITUZIONI\nOgni sostituzione deve essere comunicata ad Alessia Russo su WhatsApp, il prima possibile, indicando giorno, orario e nome di chi ti sostituisce.`,
             `Il planning aggiornato è sempre disponibile qui:\nhttps://finpluslombardia.github.io/foglioore/turni_settimanali.html`,
             `${p.zona === 1 ? 'Grazie e buon lavoro' : 'Grazie per la collaborazione e buon lavoro'},\n${MAIL_MITTENTE.name}`
-        ].join('\n\n');
+        ].filter(Boolean).join('\n\n');
     }
     // secondo passaggio: niente parte senza una conferma esplicita
     window.chiediConferma = () => {
@@ -2478,8 +2522,10 @@
         
         if (id) {
              const date = document.getElementById('p-date').value;
-             const start = document.getElementById('p-start-edit').value;
-             const end = document.getElementById('p-end-edit').value;
+             const assenza = assenzaScelta();
+             let start = assenza && assenza !== 'Permesso' ? '' : document.getElementById('p-start-edit').value;
+             let end = assenza && assenza !== 'Permesso' ? '' : document.getElementById('p-end-edit').value;
+             if (assenza && !start && !end) start = end = '00:00';
              if(!email || !date || !start || !end) return alert("Compila tutti i campi.");
              const userObj = rubrica.find(u => u.email === email);
              const userName = userObj ? userObj.nome : email;
@@ -2492,7 +2538,7 @@
                     sposta.delete(doc(db, "programmazione_turni", id));
                     await sposta.commit();
                 } else {
-                    await updateDoc(doc(db, "programmazione_turni", id), { email, userName, date, role, start, end });
+                    await updateDoc(doc(db, "programmazione_turni", id), { email, userName, date, role, start, end, assenza });
                 }
                 window.toast("Modificato");
                 window.closeModal('add-shift-modal');
@@ -2508,13 +2554,15 @@
         const nota = document.getElementById('p-note').value.trim();
         const aggiungi = (date, start, end) => {
             if (privata) batch.set(doc(collection(db, "turni_privati")), { email, userName, date, role, start, end, note: nota, createdBy: currentUser.email, createdAt: new Date() });
-            else batch.set(doc(collection(db, "programmazione_turni")), { email, userName, date, role, start, end, created_at: new Date() });
+            else batch.set(doc(collection(db, "programmazione_turni")), { email, userName, date, role, start, end, ...(assenzaScelta() ? { assenza: assenzaScelta() } : {}), created_at: new Date() });
             count++;
         };
 
         if (currentAddMode === 'multi') {
-            const start = document.getElementById('p-start').value;
-            const end = document.getElementById('p-end').value;
+            const assenza = assenzaScelta();
+            let start = assenza && assenza !== 'Permesso' ? '' : document.getElementById('p-start').value;
+            let end = assenza && assenza !== 'Permesso' ? '' : document.getElementById('p-end').value;
+            if (assenza && !start && !end) start = end = '00:00';
             const selectedBtns = document.querySelectorAll('.day-toggle-btn.selected');
             if (!start || !end) return alert("Inserisci orari.");
             if (selectedBtns.length === 0) return alert("Seleziona giorni.");
@@ -2533,7 +2581,7 @@
         if (count > 0) {
             try {
                 await batch.commit();
-                window.toast(privata ? `Lezioni private inserite: ${count}` : `Creati ${count} turni`);
+                window.toast(privata ? `Lezioni private inserite: ${count}` : assenzaScelta() ? `${assenzaScelta()}: ${count} ${count === 1 ? 'giorno inserito' : 'giorni inseriti'}` : `Creati ${count} turni`);
                 if (!keepOpen) {
                     window.closeModal('add-shift-modal');
                 } else {
@@ -2577,7 +2625,7 @@
         const sourceEndStr = formatDate(sourceEnd);
         const shiftsToCopy = allShiftsData.filter(s => {
             const inDate = s.date >= sourceMondayStr && s.date <= sourceEndStr;
-            if (!inDate) return false;
+            if (!inDate || (s.assenza && s.assenza !== 'Riposo')) return false;
             if (currentDupCategory === 'assistenti') return s.role === 'Assistente bagnanti';
             if (currentDupCategory === 'segreteria') return s.role === 'Segreteria';
             if (currentDupCategory === 'altri') return s.role !== 'Assistente bagnanti' && s.role !== 'Segreteria';
@@ -2599,7 +2647,7 @@
                 // (serve per poter eliminare "anche le settimane future" con un click).
                 const seriesId = s.seriesId || `${newRef.id}`;
                 if (!s.seriesId) batch.update(doc(db, "programmazione_turni", s.id), { seriesId });
-                batch.set(newRef, { email: s.email, userName: s.userName, role: s.role, start: s.start, end: s.end, date: formatDate(newDate), seriesId, created_at: new Date() });
+                batch.set(newRef, { email: s.email, userName: s.userName, role: s.role, start: s.start, end: s.end, ...(s.assenza ? { assenza: s.assenza } : {}), date: formatDate(newDate), seriesId, created_at: new Date() });
             });
             await batch.commit();
             window.toast("Copiati!");
